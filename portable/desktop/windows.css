@@ -1,0 +1,111 @@
+/* The Windows app's look (kit: portable/desktop, F-170). The Windows app injects it, with bridge.js, into its own
+   server's pages and sets data-desktop="windows" on <html>; a browser and the Mac app never see it. Template: it names
+   nothing of an app, only the shell's own parts (app.css). The app shell only: the welcome page and the identity check
+   keep their look under a standard Windows title bar.
+   - Segoe UI Variable, Windows 11's font (Segoe UI on Windows 10), at the shell's sizes.
+   - The window's title bar is the shell's top bar, 48 px as a Windows 11 app's: the caption buttons (the app's menu,
+     minimise, maximise, close) sit at its right end, drawn by the app (--desktop-inset-right, set by the bridge, 0 in
+     full screen); the window moves from its empty parts and resizes from its top edge (--desktop-resize-edge), as
+     bridge.js tells the app.
+   - Opaque: the top bar is white, as the caption buttons the app draws over the page are; Mica behind a transparent
+     page is not done (F-170).
+   - Printing: landscape unless the person picks portrait (the app sets it per print, F-170). */
+
+html[data-desktop="windows"]:has(#shell) {
+  --top: 48px;
+  --desktop-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+html[data-desktop="windows"]:has(#shell) body { font-family: var(--desktop-font); }
+html[data-desktop="windows"]:has(#shell) kbd,
+html[data-desktop="windows"]:has(#shell) .side-toggle kbd { font-family: var(--desktop-font); }
+
+/* The top bar is the title bar: opaque white under the caption buttons, room for them on the right */
+html[data-desktop="windows"] .topbar {
+  padding-right: calc(12px + var(--desktop-inset-right, 0px));
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+/* Its top edge resizes the window, as a standard frame's does */
+html[data-desktop="windows"] .topbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--desktop-resize-edge, 0px);
+  cursor: ns-resize;
+  z-index: 1;
+}
+html[data-desktop="windows"] .brand b { font-weight: 600; }
+
+/* A window in the background: the sidebar's selection fades, as Windows' own do */
+html[data-desktop="windows"][data-window-active="0"] .sidebar a.on svg.i { color: var(--muted); }
+html[data-desktop="windows"][data-window-active="0"] .sidebar a.on::before { background: var(--border-strong); }
+html[data-desktop="windows"][data-window-active="0"] .brand { opacity: .72; }
+
+/* ==== The top menu in the window (F-229): start. An app config's `nav: "top"` marks <body data-nav="top"> (app.css's top
+   menu block, F-222, F-226): the header is the title bar, the tabs' bar (#topnav) stays under it, outside it, never
+   covered by the caption buttons nor a drag zone (bridge.js measures .topbar alone). Every selector below is under
+   html[data-desktop="windows"] body[data-nav="top"], so an app with the sidebar, and every browser, sees no change.
+   - The header's folds follow the room the caption buttons leave. app.css folds the header by the window's width (the
+     search at 1180 px, the account's name at 960 px, MIA Assistant's button at 600 px); in the window the caption
+     buttons take --desktop-inset-right of it, which a media query cannot read. So the header is a size container and
+     the folds are repeated on its content width: the account's and MIA Assistant's at each media width less the
+     header's padding at that width (2 x 18 px; 2 x 12 px under the 600 px rule). The search's box folds at 970 px of
+     content, not 1144 (1180 - 36), which left it an icon in an empty header at the usual window sizes (the look after
+     M5d): it then keeps about 320 px beside the brand and the controls with the account's name, which take about 650 px
+     in a header with the read-only chip, EN/IT and MIA Assistant's label, so a window folds it about where a browser of
+     the same width does. The box shrinks, so a wider header gets a narrower box, never an overflow. The media folds
+     stay, so a window narrower than a media width folds as a browser does. A container query styles the header's
+     content only, never the header itself.
+   - The header's controls are 36 px high at most, in a 48 px header: EN/IT's group and the search's box are made 2 px
+     and 4 px lower than app.css's.
+   - The app's name stays beside its mark wherever the header has room for it: the window has no title bar text, so
+     app.css's 860 px rule, which leaves the name to the browser's tab, would leave it nowhere on screen. It gives way
+     first, with an ellipsis, and goes at 399 px of content or less.
+   - The shell reads the search as folded when its button (#search-btn) is displayed (shell.js, topFolded), which every
+     rule that folds the box does, the media query's and these alike: ⌘K and "/" then open the box over the header.
+   - The opened search is centred in the room left of the caption buttons, at any width, 12 px clear of them.
+   - The tabs' bar is opaque, as the header is: no translucency is drawn there.
+   - The 760 px fold, where the tabs' bar folds into the ☰ sheet, stays app.css's media query: it reads the window's
+     width, and the caption buttons never cover the tabs' bar. */
+html[data-desktop="windows"] body[data-nav="top"] .topbar { container: mia-header / inline-size; }
+@container mia-header (max-width: 970px) {
+  html[data-desktop="windows"] body[data-nav="top"] .search { display: none; }
+  html[data-desktop="windows"] body[data-nav="top"] .search-btn { display: grid; }
+  html[data-desktop="windows"] body[data-nav="top"] .topbar.search-open .search { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 24px)); max-width: none; margin: 0; z-index: 30; }
+  html[data-desktop="windows"] body[data-nav="top"] .topbar.search-open .search input { background: var(--bg); box-shadow: var(--shadow-lg); }
+}
+@container mia-header (max-width: 924px) {
+  html[data-desktop="windows"] body[data-nav="top"] .acct { padding-right: 2px; }
+  html[data-desktop="windows"] body[data-nav="top"] .acct .acct-name, html[data-desktop="windows"] body[data-nav="top"] .acct .caret { display: none; }
+}
+/* The header's controls: 36 px high at most (app.css: EN/IT's group 38 px with its 3 px padding, the search's box 40 px
+   with its 9 px padding); the box's icon and key hint move up with its padding */
+html[data-desktop="windows"] body[data-nav="top"] .topbar .seg { padding: 2px; border-radius: 11px; }
+html[data-desktop="windows"] body[data-nav="top"] .search input { padding-top: 7px; padding-bottom: 7px; }
+html[data-desktop="windows"] body[data-nav="top"] .search svg.i { top: 8px; }
+html[data-desktop="windows"] body[data-nav="top"] .search kbd { top: 6px; }
+/* The app's name beside its mark at any width (over app.css's 860 px rule), giving way first with an ellipsis */
+html[data-desktop="windows"] body[data-nav="top"] .brand { flex: 0 1 auto; min-width: 0; }
+html[data-desktop="windows"] body[data-nav="top"] .brand b { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container mia-header (max-width: 399px) {
+  html[data-desktop="windows"] body[data-nav="top"] .brand b { display: none; }
+}
+@container mia-header (max-width: 576px) {
+  html[data-desktop="windows"] body[data-nav="top"] #assistant-toggle { font-size: 0; gap: 0; padding: 7px; }
+  html[data-desktop="windows"] body[data-nav="top"] #assistant-toggle svg.i { font-size: 14px; }
+}
+/* The opened search, at any width: centred in the room left of the caption buttons, at most that room less 12 px on
+   each side (after the container's copy of app.css's rule, which it overrides) */
+html[data-desktop="windows"] body[data-nav="top"] .topbar.search-open .search { left: calc(50% - var(--desktop-inset-right, 0px) / 2); width: min(560px, calc(100vw - 24px - var(--desktop-inset-right, 0px))); }
+/* The tabs' bar: opaque, as the header is (and over the effects' forms of app.css's rule) */
+html[data-desktop="windows"] body[data-nav="top"] .topnav { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* A window in the background: the current tab's underline and icon fade, as the sidebar's selection does */
+html[data-desktop="windows"][data-window-active="0"] body[data-nav="top"] .topnav a.on svg.i { color: var(--muted); }
+html[data-desktop="windows"][data-window-active="0"] body[data-nav="top"] .topnav a.on::after { background: var(--border-strong); }
+/* ==== The top menu in the window: end */

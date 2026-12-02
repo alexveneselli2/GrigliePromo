@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The app shell of the MIA Kit (mia-ui skill): top bar, sidebar, record tabs, MIA Assistant panel. Template: the app
+     fills it from public/assets/views.js, which registers its views in Shell and calls Shell.start(). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIA</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <!-- The app's own styles and views (its own files in public/): the shell knows nothing of them -->
+  <link rel="stylesheet" href="/assets/views.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="menu" aria-expanded="false"></button>
+    <a class="brand" href="#/"><div class="mark" id="mark"></div><b id="app-name"></b></a>
+    <div class="search">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" autocomplete="off" aria-label="search"><kbd>/</kbd>
+      <div class="results" id="results" hidden></div>
+    </div>
+    <div class="top-right">
+      <!-- The search's own button, shown under the top menu where the bar folds the box (1180 px and below): it opens the
+           box over the bar -->
+      <button class="icon-btn search-btn" id="search-btn" type="button" aria-label="search" aria-expanded="false" aria-controls="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <span class="chip today" id="today"></span>
+      <div class="seg" role="group" aria-label="language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+      <button class="icon-btn" id="bell" type="button" aria-label="approvals"></button>
+      <button class="btn small" id="assistant-toggle" type="button"></button>
+      <button class="avatar" id="avatar" type="button" aria-haspopup="true">…</button>
+    </div>
+    <!-- The account menu, drawn by the shell (accountMenuHtml): who, Identity check and Sign out; under the top menu also
+         the wrong-account hint and the Audit log -->
+    <div class="menu" id="menu" hidden></div>
+  </header>
+  <!-- The top menu's tabs, shown only when the app config asks for the top menu (nav: "top"); else the sidebar below. A bar
+       of their own under the header (F-226), outside it, since its backdrop filter would hold a fixed element inside it -->
+  <nav class="topnav" id="topnav" hidden></nav>
+  <!-- The top menu's sheet, opened by the menu button where the bar folds the tabs (760 px and below): the tabs and the
+       top bar's chip. Outside the bar, whose backdrop filter would hold a fixed element inside it -->
+  <nav class="navsheet" id="navsheet" hidden></nav>
+
+  <div class="shell" id="shell">
+    <nav class="sidebar" id="sidebar"></nav>
+    <!-- The collapse control at the sidebar's foot, outside it (UX batch 4): the sidebar's HTML stays the same -->
+    <div class="side-toggle" id="side-toggle"></div>
+    <main class="main" id="main">
+      <div class="tabs" id="tabs"></div>
+      <div class="view" id="view"></div>
+      <footer class="app-foot" id="app-foot" hidden></footer>
+    </main>
+    <aside class="assistant" id="assistant">
+      <div class="cp-head">
+        <h2 id="cp-title"></h2>
+        <button class="btn small" id="new-chat" type="button"></button>
+        <button class="btn small" id="cp-hide" type="button" aria-label="hide">×</button>
+      </div>
+      <div class="cp-ctx" id="cp-ctx"></div>
+      <div class="chips" id="chips"></div>
+      <div class="messages" id="messages"></div>
+      <form class="ask" id="ask">
+        <textarea id="question" required></textarea>
+        <button class="btn primary" id="send" type="submit"></button>
+      </form>
+    </aside>
+  </div>
+  <button class="fab" id="fab" type="button" aria-label="assistant"></button>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <!-- The module list, outside the sidebar's scroll box so it can open wider than the sidebar or beside its icons -->
+  <div class="modlist" id="modlist" role="menu" aria-labelledby="modbtn" hidden></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/views.js"></script>
+</body>
+</html>

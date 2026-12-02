@@ -1,0 +1,75 @@
+# Golden questions: <app name>
+#
+# Data: project "<project>", model "<model>", <what it holds and the period it covers>.
+# Expected values verified with direct Mosaic queries (npm run mosaic) on <date>, as each question's user.
+# Reference date ("today"): <date>.
+#
+# Fields
+#   id, user (one of the test users in src/app.config.ts), question (as the business asks it), tags
+#   sql           reference query; the truth check runs it as the question's user, with no model
+#   truth         values that must appear in the sql result
+#   truth_absent  values that must not appear in the sql result (identity checks)
+#   expect        what the agent's answer must contain:
+#     numbers            each must appear. Signs are ignored.
+#                        An item is a number (tolerance 0.5%) or {value, tol} with a relative tolerance.
+#     percents           each must appear as a percentage, within 0.1 points. Signs are ignored.
+#     terms              each must appear, case-insensitive
+#     forbidden_numbers  must not appear (same tolerance as numbers)
+#     forbidden_terms    must not appear
+#   runs          the same question asked by several users, each with its own truth and expect
+#
+# Tags: identity = counts for H1 and must pass 100%; demo = part of the demo script.
+# Never change an expected value to make an eval pass. If the truth check fails, the data or the permissions changed.
+# test/app.test.ts checks that project and model match src/app.config.ts, that every user is a test user, and that
+# the identity question has one run per test user with totals that tell them apart.
+
+reference_date: "<YYYY-MM-DD>"
+project: <project>
+model: <model>
+
+questions:
+
+  # Identity across users: start from docs/model/identity-question.yaml (npm run discover -- --metric "<metric>")
+
+  - id: X01
+    question: "<What is our total <metric> for <period>?>"
+    tags: [identity]
+    sql: SELECT SUM("<metric>") AS total FROM "<model>"
+    runs:
+      - user: <unfiltered user>
+        truth: [<total>]
+        expect:
+          numbers: [<total>]
+      - user: <filtered user 1>
+        truth: [<total>]
+        truth_absent: [<the unfiltered total>, <filtered user 2's total>]
+        expect:
+          numbers: [<total>]
+          forbidden_numbers: [<the unfiltered total>]
+
+  - id: X02
+    user: <filtered user 1>
+    question: "<A ranking across the security filter's values, such as: which region sold the most?>"
+    tags: [identity]
+    # The filtered user sees only their own value: the agent must not name or quantify the others.
+    sql: |
+      SELECT "<security filter attribute>", SUM("<metric>") AS total
+      FROM "<model>"
+      GROUP BY "<security filter attribute>" ORDER BY total DESC LIMIT 3
+    truth: [<their own total>]
+    truth_absent: [<the top value's total, seen by the unfiltered user>]
+    expect:
+      terms: [<their own value>]
+      forbidden_terms: [<the top value's name>]
+
+  # The app's questions, as the business asks them
+
+  - id: Q01
+    user: <unfiltered user>
+    question: "<…>"
+    tags: [demo]
+    sql: |
+      <reference SQL, run as this user with npm run mosaic>
+    truth: [<values from the result>]
+    expect:
+      numbers: [<…>]

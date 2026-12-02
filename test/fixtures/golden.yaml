@@ -1,0 +1,26 @@
+# Fixture for the template's tests: the format of evals/golden-questions.yaml, with values from the reference app.
+# The tests read this file, never the app's own golden questions, so an app on another model keeps them green.
+reference_date: "2025-12-30"
+project: Sample Project
+model: Sample Model
+
+questions:
+  - id: X01
+    question: "How much did we sell in total in 2025?"
+    tags: [identity]
+    sql: SELECT SUM("total amount") AS sales FROM "Sample Model"
+    runs:
+      - user: hq
+        truth: [11073856]
+      - user: roma
+        truth: [1256731]
+        truth_absent: [11073856]
+      - user: milano
+        truth: [1219717]
+        truth_absent: [11073856]
+
+  - id: R01
+    user: roma
+    question: "How did my store do in December compared with November?"
+    sql: SELECT 1
+    truth: [-58700]

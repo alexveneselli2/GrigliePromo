@@ -1,0 +1,24 @@
+{
+  "brand": { "mark": "M", "line": "Your app · MIA" },
+  "foot": "Product walkthrough",
+  "note": "Synthetic data · internal use",
+  "cards": {
+    "intro": {
+      "eyebrow": "A MIA app on Strategy Mosaic",
+      "title": "Your app",
+      "sub": "Governed figures read with your own Strategy identity, MIA Assistant on every page, and nothing sent until a person approves.",
+      "read": 6
+    },
+    "outro": {
+      "eyebrow": "MIA on Strategy Mosaic",
+      "title": "Sign in, click, ask, approve",
+      "items": [
+        "Signed in with **Strategy**: every figure read with your own identity",
+        "Every figure **opens what is behind it**, with its SQL",
+        "MIA Assistant answers and drafts, **a person approves**"
+      ],
+      "foot": "Created with MIA Kit · Empowered by {logo}",
+      "read": 6.5
+    }
+  }
+}

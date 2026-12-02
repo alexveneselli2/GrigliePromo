@@ -1,32 +1,13 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Secrets — never commit API keys
+node_modules/
+dist/
+var/
 .env
-.env.*
-!.env.example
-server/.env
-server/.env.*
-!server/.env.example
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+.env.local
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+__pycache__/
+# the demo-video toolkit's packages and outputs: frames and videos can show the customer's data (demo-video skill)
+demo-video/node_modules/
+demo-video/frames/
+demo-video/clips/
+demo-video/vault*/
+demo-video/*.mp4

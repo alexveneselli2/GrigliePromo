@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIA</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    /* The welcome page keeps the kit v0.5 look on purpose (CS-D-042, Alex: "il login deve ritornare com'era prima"): app.css's
+       later tokens for text (F-136) and its effects switch do not apply here, so the values this page was drawn with stay */
+    :root { --accent-dark: #c9500a; --muted: #8c8c8c; }
+    .eyebrow { color: var(--accent); }
+    body { background: var(--canvas); }
+    .welcome { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+    .hero { position: relative; overflow: hidden; color: #fff; padding: 44px 56px; display: flex; flex-direction: column; background:
+      radial-gradient(60% 70% at 100% 100%, rgba(250, 102, 15, .85) 0%, rgba(250, 102, 15, 0) 70%),
+      radial-gradient(40% 40% at 0% 0%, rgba(255, 138, 61, .18) 0%, rgba(255, 138, 61, 0) 70%),
+      linear-gradient(135deg, #121212 0%, #1f1510 55%, #3a1b0a 100%); }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+      background-size: 44px 44px; -webkit-mask-image: radial-gradient(80% 70% at 30% 40%, #000 0%, transparent 80%); mask-image: radial-gradient(80% 70% at 30% 40%, #000 0%, transparent 80%); }
+    .hero > * { position: relative; }
+    .hero .top { display: flex; align-items: center; justify-content: space-between; }
+    .hero .mark { background: #fff; color: var(--accent); box-shadow: 0 6px 18px -4px rgba(250, 102, 15, .6); }
+    .hero .seg { border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); backdrop-filter: blur(8px); }
+    .hero .seg button { color: #d9cfc9; }
+    .hero .seg button:hover { color: #fff; }
+    .hero .seg button.on { background: #fff; color: var(--text); }
+    .hero .content { margin: auto 0; max-width: 580px; padding: 40px 0; }
+    .hero .pill-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(8px); }
+    .hero .pill-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(250, 102, 15, .25); }
+    .hero h1 { font-size: 56px; line-height: 1.02; letter-spacing: -.035em; margin: 20px 0 18px;
+      background: linear-gradient(180deg, #fff 30%, #ffd9c2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .lead { font-size: 18px; font-style: italic; color: #eadfd8; margin: 0 0 34px; max-width: 46ch; }
+    .login { display: inline-flex; align-items: center; gap: 12px; padding: 14px 18px 14px 14px; border-radius: 14px; background: var(--grad-accent); color: #fff; font-weight: bold; font-size: 16px; text-decoration: none;
+      box-shadow: 0 14px 32px -10px rgba(250, 102, 15, .8), inset 0 1px 0 rgba(255, 255, 255, .25); transition: transform .15s, box-shadow .15s, filter .15s; }
+    .login:hover { color: #fff; transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 18px 38px -10px rgba(250, 102, 15, .9), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    .login .mk { width: 28px; height: 28px; border-radius: 8px; background: #fff; color: var(--accent); display: grid; place-items: center; font-weight: bold; }
+    .login .go { margin-left: 4px; transition: transform .15s; } .login:hover .go { transform: translateX(3px); }
+    .hint { margin-top: 16px; color: #cfc3bb; font-size: 13px; max-width: 460px; }
+    .hero .foot { font-size: 12px; color: #b9aca3; }
+    .hero .credit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .side-info { padding: 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; background: radial-gradient(90% 60% at 100% 0%, var(--peach) 0%, transparent 70%), var(--canvas); }
+    .feature { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; display: flex; gap: 16px; box-shadow: var(--shadow-sm); transition: transform .2s, box-shadow .2s, border-color .2s; animation: rise .4s ease-out both; }
+    .feature:nth-child(2) { animation-delay: .06s; } .feature:nth-child(3) { animation-delay: .12s; }
+    .feature:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--warm-border); }
+    .feature .ic { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--grad-dark); box-shadow: 0 6px 14px -6px rgba(250, 102, 15, .6); }
+    .feature h3 { font-size: 15px; letter-spacing: -.01em; margin: 2px 0 4px; }
+    .feature p { margin: 0; color: var(--text-2); }
+    .flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+    .flow span { background: var(--bg); color: var(--accent-dark); border: 1px solid var(--warm-border); border-radius: 999px; padding: 5px 12px; font-weight: bold; box-shadow: var(--shadow-sm); }
+    .flow span:last-child { background: var(--grad-accent); color: #fff; border-color: transparent; }
+    /* The Strategy environment (D-042, spec 09): the line under Log in, the form that changes it, the first start's question */
+    .env { margin-top: 14px; color: #cfc3bb; font-size: 13px; max-width: 460px; }
+    .env p { margin: 0; }
+    .env-change { background: none; border: 0; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .env-change:hover { color: #ffd9c2; }
+    .env-change:focus-visible, .env-row input:focus-visible, .env-row .btn:focus-visible, .env-pick:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .env-needed { color: #fff; font-size: 16px; font-weight: bold; }
+    .env-form { display: grid; gap: 6px; margin-top: 10px; }
+    .env-form label { color: #eadfd8; font-weight: bold; }
+    .env-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .env-row input { flex: 1 1 240px; min-width: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; font: inherit; }
+    .env-row input[readonly] { opacity: .7; }
+    .env-row .env-cancel { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); box-shadow: none; }
+    /* the addresses used before, under the field: each fills it, and Connect is still pressed (D-043 B 5) */
+    .env-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .env-pick { min-width: 0; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+    .env-pick:hover { background: rgba(255, 255, 255, .16); }
+    .env-pick:disabled { opacity: .6; cursor: default; }
+    .env-msg { min-height: 1.4em; color: #eadfd8; }
+    .env-msg.err { color: #ffb38a; }
+    @media (max-width: 900px) { .welcome { grid-template-columns: 1fr; } .hero { padding: 24px 20px; } .hero .content { padding: 48px 0 32px; } .hero h1 { font-size: 40px; } .side-info { padding: 28px 20px; } }
+  </style>
+</head>
+<body>
+  <div class="welcome">
+    <section class="hero">
+      <div class="top">
+        <div class="brand"><div class="mark" id="mark"></div><span class="eyebrow" style="color:#fff" id="brand-line"></span></div>
+        <div class="seg" role="group" aria-label="language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow pill-tag" id="eyebrow">Strategy Mosaic</div>
+        <h1 id="title"></h1>
+        <p class="lead" id="lead"></p>
+        <a class="login" href="/auth/login" id="login"><span class="mk">S</span><span id="login-label">Log in with Strategy Mosaic</span><svg class="i go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <div class="env" id="env" hidden></div>
+        <p class="hint" id="hint"></p>
+        <p class="hint" id="hosted" hidden></p>
+      </div>
+      <div class="foot" id="foot"></div>
+      <div class="foot credit" id="credit" hidden></div>
+    </section>
+    <section class="side-info" id="features"></section>
+  </div>
+  <script src="/assets/environment.js"></script>
+  <script>
+    const ICONS = [
+      '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>',
+      '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c1.9.7 3.1 2.6 3.5 5.5"/></svg>',
+      '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+    ];
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    // what the app has (/api/welcome's `app.mosaic` and `app.approvals`): the strip and the eyebrow name only that
+    let all, lang, langCookie, hosted = false, has = {};
+    function render() {
+      const ui = all[lang];
+      document.documentElement.lang = lang;
+      document.title = ui.appName;
+      document.getElementById("title").textContent = ui.appName;
+      document.getElementById("lead").textContent = ui.welcomeLead;
+      document.getElementById("login-label").textContent = ui.welcomeLogin;
+      document.getElementById("hint").textContent = ui.welcomeLoginHint;
+      document.getElementById("eyebrow").textContent = envEyebrow(has);
+      document.getElementById("hosted").textContent = ui.welcomeHosted ?? "";
+      document.getElementById("hosted").hidden = !hosted;
+      document.getElementById("foot").textContent = ui.welcomeFooter;
+      // The footer line of the app config, {strategy} being the Strategy logo
+      document.getElementById("credit").innerHTML = esc(ui.footer ?? "").split("{strategy}").join('<img class="strategy-logo" src="/assets/strategy-logo.svg" alt="Strategy">');
+      document.getElementById("credit").hidden = !ui.footer;
+      document.getElementById("features").innerHTML =
+        ui.welcomeFeatures.map((f, i) => `<div class="feature"><div class="ic">${ICONS[i] ?? ""}</div><div><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></div></div>`).join("") +
+        envFlowHtml(ui, has);
+      for (const b of document.querySelectorAll("[data-lang]")) b.classList.toggle("on", b.dataset.lang === lang);
+      envDraw();
+    }
+    // The Strategy environment (D-042, spec 09): environment.js draws it and gives the next state; this only follows it.
+    // Nothing is drawn without /api/welcome's `environment`, or when a change is not offered (PUBLIC_URL)
+    let envState = envStart(undefined, "");
+    // what was last drawn: a poll that changes nothing on the page leaves the field, its caret and the focus alone
+    let envDrawn = "";
+    function envDraw(focus) {
+      const box = document.getElementById("env");
+      // Log in waits for an environment at the first start, and its hint with it
+      document.getElementById("login").hidden = document.getElementById("hint").hidden = envState.shown && envState.needed;
+      if (!envState.shown) { box.hidden = true; box.innerHTML = envDrawn = ""; return; }
+      const ui = all[lang];
+      const html = envLineHtml(envState, ui) + envFormHtml(envState, ui);
+      if (html === envDrawn && !focus) return;
+      const active = document.activeElement;
+      const had = active && box.contains(active) ? (active.id ? `#${active.id}` : active.dataset.env ? `[data-env="${active.dataset.env}"]` : null) : null;
+      box.innerHTML = envDrawn = html;
+      box.hidden = false;
+      // The focus stays where it was, or goes where the event sends it; a control disabled meanwhile hands it to the field
+      let to = focus ?? had;
+      let el = to ? box.querySelector(to) : null;
+      if (el && el.disabled) el = box.querySelector("#env-url");
+      if (el) el.focus();
+    }
+    function envDispatch(ev) {
+      const before = envState;
+      envState = envNext(envState, ev);
+      if (ev.type === "open" && before === envState && envState.open) return void document.getElementById("env-url")?.focus();
+      if (envState === before || ev.type === "type") return;
+      // an address used before fills the field and hands the focus to Connect, which the person still presses
+      envDraw(ev.type === "open" ? "#env-url" : ev.type === "cancel" ? '[data-env="change"]' : ev.type === "pick" ? '[data-env="use"]' : undefined);
+      if (envState.effect === "post") envPost(envState.typed);
+      else if (envState.effect === "poll") setTimeout(envPoll, envPollMs);
+      else if (envState.effect === "reload") {
+        // the new environment's page, without #environment, which would open the form again
+        history.replaceState(null, "", location.pathname + location.search);
+        location.reload();
+      }
+    }
+    // The route answers in a code; the page says it in its own words (environment.js)
+    function envPost(url) {
+      fetch("/api/environment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })
+        .then(async (r) => {
+          let body = null;
+          try { body = await r.json(); } catch { body = null; }
+          envDispatch({ type: "answer", status: r.status, body, now: Date.now() });
+        })
+        .catch(() => envDispatch({ type: "failed" }));
+    }
+    // While the app restarts, /api/welcome fails or names the old host; a failed poll is waited out
+    function envPoll() {
+      fetch("/api/welcome", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((w) => envDispatch({ type: "poll", host: w?.environment?.host ?? null, now: Date.now() }))
+        .catch(() => envDispatch({ type: "poll", host: null, now: Date.now() }));
+    }
+    const envBox = document.getElementById("env");
+    envBox.addEventListener("click", (e) => {
+      const b = e.target.closest?.("[data-env]");
+      if (b?.dataset.env === "change") envDispatch({ type: "open" });
+      else if (b?.dataset.env === "cancel") envDispatch({ type: "cancel" });
+      else if (b?.dataset.env === "pick") envDispatch({ type: "pick", index: Number(b.dataset.i) });
+    });
+    // Connect and Enter in the field: one way in
+    envBox.addEventListener("submit", (e) => {
+      e.preventDefault();
+      envDispatch({ type: "submit", text: document.getElementById("env-url")?.value ?? "" });
+    });
+    envBox.addEventListener("input", (e) => { if (e.target.id === "env-url") envDispatch({ type: "type", text: e.target.value }); });
+    envBox.addEventListener("keydown", (e) => { if (e.key === "Escape") envDispatch({ type: "cancel" }); });
+    window.addEventListener("hashchange", () => { if (location.hash === "#environment") envDispatch({ type: "open" }); });
+    for (const b of document.querySelectorAll("[data-lang]")) b.onclick = () => {
+      lang = b.dataset.lang;
+      document.cookie = `${langCookie}=${lang}; path=/; SameSite=Lax; max-age=31536000`;
+      render();
+    };
+    fetch("/api/welcome").then((r) => r.json()).then((w) => {
+      all = w.app.uiAll; lang = w.app.lang; langCookie = w.app.langCookie;
+      // Only the app's own languages in the switch, and no switch for an app with one language
+      for (const b of document.querySelectorAll("[data-lang]")) b.hidden = !w.app.languages.includes(b.dataset.lang);
+      for (const g of document.querySelectorAll('[aria-label="language"]')) g.hidden = w.app.languages.length < 2;
+      document.getElementById("mark").textContent = w.app.brand.mark;
+      document.getElementById("brand-line").textContent = w.app.brand.line;
+      // Hosted (kit v0.4): sessions live in memory, so a deploy signs everyone out; drafts and the audit stay on the disk
+      hosted = Boolean(w.app.hosted);
+      has = { mosaic: w.app.mosaic, approvals: w.app.approvals };
+      envState = envStart(hosted ? undefined : w.environment, location.hash);
+      render();
+      // A page that opens on the form (#environment, from the account menu's Change environment, or the first start)
+      // puts the focus in the address field, as Change does (D-043 B 4); once, at load, never on a redraw
+      if (envState.open) envDraw("#env-url");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity check</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    body { background: var(--canvas); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 12px 20px; position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    [data-effects="off"] header, [data-effects="subtle"] header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    header .left { display: flex; align-items: center; gap: 10px; }
+    header .who { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 13px; }
+    main { max-width: 52rem; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
+    /* min-width: 0, or the grid's column grows to the widest content and the page scrolls sideways */
+    section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 22px; box-shadow: var(--shadow); min-width: 0; }
+    h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+    dt { color: var(--text-2); }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .question { font-style: italic; margin: 0 0 10px; }
+    .total { font-size: 34px; font-weight: bold; letter-spacing: -.03em; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .verdict { padding: 9px 14px; border-radius: 12px; margin: 8px 0 14px; font-weight: bold; }
+    .verdict.ok { background: var(--good-soft); color: var(--good); }
+    .verdict.ko { background: var(--bad-soft); color: var(--bad); }
+    .scroll-x { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+    tr.match td { background: var(--good-soft); }
+    pre { background: #1b1714; color: #eadfd7; padding: 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; margin: 8px 0 0; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="left"><a class="btn small" href="/">←</a><b id="app-name">MIA</b></div>
+    <div class="who">
+      <span id="who"></span>
+      <div class="seg" role="group" aria-label="language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+      <form method="post" action="/auth/logout"><button class="btn small" type="submit" id="sign-out">Sign out</button></form>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2 id="user-title">Strategy user</h2>
+      <dl id="user"><dt id="mosaic-user-label">User according to Mosaic</dt><dd id="mosaic-user">…</dd></dl>
+    </section>
+    <section>
+      <div class="row">
+        <h2 id="check-title">Identity check</h2>
+        <button class="btn small" type="button" id="rerun">Run again</button>
+      </div>
+      <p class="question" id="question"></p>
+      <div id="status" class="muted"></div>
+      <div id="result" hidden>
+        <div class="total" id="total"></div>
+        <div class="verdict" id="verdict"></div>
+        <div class="scroll-x"><table>
+          <thead><tr><th id="h-run">Run</th><th class="num" id="h-expected">Expected total</th><th class="num" id="h-absent">Must not appear</th><th id="h-outcome">Outcome</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table></div>
+        <p class="muted" id="source"></p>
+        <pre id="sql"></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="app-foot" id="app-foot" hidden></footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+    let me, ui, lang, last;
+    const locale = () => (lang === "it" ? "it-IT" : "en-GB");
+    const fmt = (n) => new Intl.NumberFormat(locale()).format(n);
+    // The person as the shell's account menu names them (shell.js's rule, the same line): Library's "Last, First" as
+    // "First Last"; any other form as it is
+    const personName = (n) => (/^[^,]+,[^,]+$/.test(n) ? n.split(",").map((p) => p.trim()).reverse().join(" ") : n.trim());
+
+    async function api(path) {
+      const res = await fetch(path, { headers: { Accept: "application/json" } });
+      if (res.status === 401) { location.href = "/auth/login"; throw new Error("login"); }
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      return body;
+    }
+
+    function cell(row, text, cls) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (cls) td.className = cls;
+      row.appendChild(td);
+    }
+
+    function item(dl, label, value) {
+      if (!value) return;
+      const dt = document.createElement("dt"); dt.textContent = label;
+      const dd = document.createElement("dd"); dd.textContent = value;
+      dl.append(dt, dd);
+    }
+
+    function drawUser() {
+      ui = me.app.uiAll[lang];
+      document.documentElement.lang = lang;
+      if (me.app.effects === false || me.app.effects === "subtle") document.documentElement.dataset.effects = me.app.effects === false ? "off" : "subtle";
+      document.title = `${ui.checkTitle} · ${ui.appName}`;
+      $("app-name").textContent = ui.appName;
+      $("user-title").textContent = ui.signedInAs;
+      $("check-title").textContent = ui.checkTitle;
+      $("sign-out").textContent = ui.signOut;
+      $("rerun").textContent = ui.rerun;
+      // In an app without a Mosaic model (F-158), the user as Library sees them, from the start and if the check fails
+      $("mosaic-user-label").textContent = me.app.mosaic === false ? `${ui.signedInAs} (Library)` : ui.mosaicUser;
+      for (const [id, key] of [["h-run", "run"], ["h-expected", "expected"], ["h-absent", "mustNotAppear"], ["h-outcome", "outcome"]]) $(id).textContent = ui[key];
+      for (const b of document.querySelectorAll("[data-lang]")) b.classList.toggle("on", b.dataset.lang === lang);
+      // The footer line of the app config, {strategy} being the Strategy logo
+      const logo = () => Object.assign(document.createElement("img"), { className: "strategy-logo", src: "/assets/strategy-logo.svg", alt: "Strategy" });
+      $("app-foot").replaceChildren(...(ui.footer ?? "").split("{strategy}").flatMap((part, i) => (i ? [logo(), part] : [part])));
+      $("app-foot").hidden = !ui.footer;
+      const u = me.user || {};
+      $("who").textContent = u.username || u.email || (u.name ? personName(u.name) : "") || me.mosaicUser || me.userId || "";
+      const dl = $("user");
+      for (const el of [...dl.children].slice(2)) el.remove();
+      item(dl, "Name", u.name ? personName(u.name) : "");
+      item(dl, "User", u.username);
+      item(dl, "Email", u.email);
+      item(dl, "Subject (sub)", u.subject);
+      item(dl, ui.tokenClaims, u.source === "none" ? ui.noClaims : u.source);
+      // as every page writes a time: "11 Nov 2026, 08:23", not the browser's numeric form (F-137)
+      item(dl, ui.tokenValidUntil, me.tokenExpiresAt ? new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(me.tokenExpiresAt)) : "–");
+    }
+
+    function drawResult() {
+      const r = last;
+      if (!r) return;
+      // An app without a Mosaic model (F-158): who Library says this session's token belongs to; no identity question
+      const library = Boolean(r.library);
+      for (const id of ["total", "sql"]) $(id).hidden = library;
+      $("runs").closest(".scroll-x").hidden = library;
+      if (library) {
+        $("mosaic-user-label").textContent = `${ui.signedInAs} (Library)`;
+        $("mosaic-user").textContent = r.library.userId;
+        $("question").textContent = "";
+        $("verdict").className = "verdict ok";
+        // the name as the account menu says it, and the full Strategy user ID: the evidence this page exists to show
+        $("verdict").textContent = `✓ ${r.library.name ? `${personName(r.library.name)} · ` : ""}${r.library.userId}`;
+        $("source").textContent = `Library · GET /api/sessions/userInfo · ${(r.durationMs / 1000).toFixed(1)} s`;
+        $("result").hidden = false;
+        return;
+      }
+      $("question").textContent = `${r.questionId}: "${r.question}"`;
+      const mu = r.mosaicUser;
+      $("mosaic-user").textContent = mu.value ? `${mu.value} (current_user)` : `${ui.notAvailable}: ${mu.error}`;
+      $("total").textContent = r.numbers.length ? r.numbers.map(fmt).join(" · ") : ui.noNumbers;
+      const matched = r.runs.filter((x) => x.ok);
+      const verdict = $("verdict");
+      if (matched.length === 1) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "✓ " + fill(ui.matches, { q: r.questionId, user: matched[0].strategyUser || matched[0].user });
+      } else {
+        verdict.className = "verdict ko";
+        verdict.textContent = matched.length ? fill(ui.matchesSeveral, { users: matched.map((x) => x.user).join(", ") }) : "✗ " + fill(ui.matchesNone, { q: r.questionId });
+      }
+      const tbody = $("runs");
+      tbody.replaceChildren();
+      for (const run of r.runs) {
+        const tr = document.createElement("tr");
+        if (run.ok) tr.className = "match";
+        cell(tr, run.strategyUser ? `${run.strategyUser} (${run.user})` : run.user);
+        cell(tr, run.truth.map(fmt).join(", "), "num");
+        cell(tr, run.truthAbsent.length ? run.truthAbsent.map(fmt).join(", ") : "—", "num");
+        cell(tr, run.ok ? "✓" : run.forbidden.length ? ui.forbiddenFound : ui.different);
+        tbody.appendChild(tr);
+      }
+      $("source").textContent = fill(ui.sourceLine, { project: r.project.name, model: r.model, rows: r.table.rowCount ?? r.table.rows.length, seconds: (r.durationMs / 1000).toFixed(1) });
+      $("sql").textContent = r.sql;
+      $("result").hidden = false;
+    }
+
+    async function runCheck() {
+      $("rerun").disabled = true;
+      $("result").hidden = true;
+      $("status").className = "muted";
+      $("status").textContent = ui.running;
+      try {
+        last = await api("/api/identity-check");
+        $("status").textContent = "";
+        drawResult();
+      } catch (e) {
+        if (e.message !== "login") { $("status").className = "error"; $("status").textContent = `${ui.error}: ${e.message}`; }
+      } finally {
+        $("rerun").disabled = false;
+      }
+    }
+
+    for (const b of document.querySelectorAll("[data-lang]")) b.onclick = () => {
+      lang = b.dataset.lang;
+      document.cookie = `${me.app.langCookie}=${lang}; path=/; SameSite=Lax; max-age=31536000`;
+      drawUser();
+      drawResult();
+    };
+    $("rerun").addEventListener("click", runCheck);
+    api("/api/me").then((m) => {
+      me = m; lang = m.app.lang;
+      // Only the app's own languages in the switch, and no switch for an app with one language
+      for (const b of document.querySelectorAll("[data-lang]")) b.hidden = !m.app.languages.includes(b.dataset.lang);
+      for (const g of document.querySelectorAll('[aria-label="language"]')) g.hidden = m.app.languages.length < 2;
+      drawUser();
+      return runCheck();
+    }).catch((e) => {
+      if (e.message !== "login") { $("status").className = "error"; $("status").textContent = `Error: ${e.message}`; }
+    });
+  </script>
+</body>
+</html>

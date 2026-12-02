@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The Windows installer's and shortcuts' icon: the app's mark in the top bar (public/assets/app.css, .mark), drawn
+       large. The kit's dark gradient with the orange glow from the top right, a faint white edge, and the app's letter
+       (appConfig.brand.mark) in white, drawn as a path so that no font is needed. AppIcon.ico is made from this file by
+       make-icon.sh. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141414"/>
+      <stop offset=".7" stop-color="#241712"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="1" cy="0" r="1.1">
+      <stop offset="0" stop-color="#fa660f" stop-opacity=".6"/>
+      <stop offset=".55" stop-color="#fa660f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="letter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".35" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffe3d2"/>
+    </linearGradient>
+    <clipPath id="body"><rect x="48" y="40" width="928" height="928" rx="290"/></clipPath>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#fa660f" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="40" width="928" height="928" rx="290" fill="url(#bg)"/>
+  </g>
+  <g clip-path="url(#body)">
+    <rect x="48" y="40" width="928" height="928" fill="url(#glow)"/>
+  </g>
+  <rect x="50" y="42" width="924" height="924" rx="288" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="4"/>
+
+  <path d="M300 262H420L512 598L604 262H724L572 744H452Z" fill="url(#letter)"/>
+</svg>

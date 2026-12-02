@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>card</title>
+<!-- A title or chapter card of the demo video (kit v0.6): cards.mjs draws it with drawCard() from the app's cards file,
+     then starts its animations. 1440 × 810 CSS pixels, zoomed to 1920 × 1080. -->
+<style>
+  html { zoom: 1.3333333; }
+  html, body { margin: 0; width: 1440px; height: 810px; overflow: hidden; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #fff; background: radial-gradient(120% 140% at 100% 0%, rgba(250,102,15,.55) 0%, rgba(250,102,15,0) 55%), linear-gradient(135deg, #141414 0%, #241712 70%, #3a1d0d 100%); }
+  .wrap { position: absolute; inset: 0; padding: 72px 96px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: bold; letter-spacing: .22em; text-transform: uppercase; }
+  .mark { width: 40px; height: 40px; border-radius: 10px; background: #fff; color: #fa660f; display: grid; place-items: center; font-size: 20px; letter-spacing: 0; }
+  .mid { margin-top: auto; margin-bottom: auto; }
+  .rule { width: 0; height: 5px; border-radius: 3px; background: #fa660f; margin-bottom: 26px; animation: grow .8s .2s cubic-bezier(.2,.7,.2,1) forwards; }
+  .eyebrow { color: #ff8a3d; font-size: 15px; font-weight: bold; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-size: 82px; line-height: 1.02; margin: 0 0 22px; letter-spacing: -.01em; }
+  .sub { font-size: 25px; line-height: 1.4; font-style: italic; color: #e9e2dc; max-width: 900px; }
+  ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  li { font-size: 27px; line-height: 1.3; margin: 0 0 18px; display: flex; gap: 16px; align-items: baseline; }
+  li b { color: #ff8a3d; }
+  li::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: #fa660f; transform: translateY(-3px); }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 15px; color: #cfc6bf; }
+  .foot img { height: 20px; vertical-align: -4px; margin-left: 6px; }
+  .in { opacity: 0; transform: translateY(18px); animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  .paused * { animation-play-state: paused !important; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes grow { to { width: 96px; } }
+</style></head>
+<body class="paused"><div class="wrap" id="wrap"></div>
+<script>
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // **bold** in a line; {logo} in a foot is Strategy's logo from the app (public/assets/strategy-logo.svg)
+  const rich = (s, logo) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace("{logo}", logo ? `<img src="${esc(logo)}" alt="Strategy" onerror="this.remove()">` : "Strategy");
+  /** card: { eyebrow, title, sub?, items?, foot? }; deck: { brand: { mark, line }, foot, note } */
+  function drawCard(card, deck, logo) {
+    const d = (s) => `style="animation-delay:${s}s"`;
+    const items = card.items ?? [];
+    const lines = items.map((t, i) => `<li class="in" ${d(0.9 + 0.3 * i)}><span>${rich(t, logo)}</span></li>`).join("");
+    const after = items.length ? 1.0 + 0.3 * items.length : card.sub ? 1.3 : 0.9;
+    document.getElementById("wrap").innerHTML =
+      `<div class="brand in" ${d(0)}><div class="mark">${esc(deck.brand?.mark ?? "M")}</div>${esc(deck.brand?.line ?? "")}</div>` +
+      `<div class="mid"><div class="rule"></div>` +
+      (card.eyebrow ? `<div class="eyebrow in" ${d(0.3)}>${esc(card.eyebrow)}</div>` : "") +
+      `<h1 class="in" ${d(0.45)}>${esc(card.title)}</h1>` +
+      (card.sub ? `<div class="sub in" ${d(0.85)}>${rich(card.sub, logo)}</div>` : "") +
+      (lines ? `<ul>${lines}</ul>` : "") + `</div>` +
+      `<div class="foot in" ${d(after)}><span>${rich(card.foot ?? deck.foot ?? "", logo)}</span><span>${esc(deck.note ?? "")}</span></div>`;
+  }
+</script></body></html>

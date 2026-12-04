@@ -1,7 +1,7 @@
-# Store & Clienteling Assistant for Windows
+# Griglie Promo for Windows
 
-One file, **store-clienteling-assistant-<date>-<commit>-windows-x64.exe**, that installs nothing (D-044).
-Double-click it and Store & Clienteling Assistant opens in a window of its own, not in the browser. Everything is
+One file, **griglie-promo-<date>-<commit>-windows-x64.exe**, that installs nothing (D-044).
+Double-click it and Griglie Promo opens in a window of its own, not in the browser. Everything is
 inside: the app, the Node 22 runtime, its libraries (Claude Code for Windows among them), the window program and the
 settings, the Claude API key included. No administrator, no Start menu entry, no entry in Installed apps.
 
@@ -20,20 +20,20 @@ folder iCloud or OneDrive syncs. Use a Claude API key with a spend limit set in 
 
 1. Double-click the .exe. If SmartScreen warns ("Windows protected your PC"): More info, Run anyway. The exe is not
    signed, and a company PC may refuse an unsigned program altogether.
-2. The first start of a version shows a small window, "Preparing Store & Clienteling Assistant, first start only…",
-   while it unpacks itself into `%LOCALAPPDATA%\Store & Clienteling Assistant` (about half a GB). It takes a while
+2. The first start of a version shows a small window, "Preparing Griglie Promo, first start only…",
+   while it unpacks itself into `%LOCALAPPDATA%\Griglie Promo` (about half a GB). It takes a while
    once; when it ends, the app opens.
 3. Later starts of the same version find it unpacked and open the app at once. Windows may show "Verifying
    installer" for a moment: the exe checks that it is whole before it starts.
 
-If Store & Clienteling Assistant already runs in another version, the exe says so: quit that one (its icon in the
+If Griglie Promo already runs in another version, the exe says so: quit that one (its icon in the
 notification area, by the clock: right-click, Quit), then choose Retry. If the same version already runs, its window
 comes forward.
 
 
 ## The window
 
-The window shows "Starting Store & Clienteling Assistant…" while the server starts, then the app.
+The window shows "Starting Griglie Promo…" while the server starts, then the app.
 
 - **Its title bar is the app's header**, once you have signed in: the window's buttons (…, minimise, maximise,
   close) sit at its right end, and the tabs stay under it. Drag the header's empty parts to move the window (to a
@@ -43,22 +43,22 @@ The window shows "Starting Store & Clienteling Assistant…" while the server st
 - **Closing the window** (the ✕, Ctrl+W or Alt+F4) only hides it: the app keeps running in the notification area,
   by the clock, and you stay signed in. A click on its icon there shows it again; so does double-clicking the exe.
 - **Quit** (Ctrl+Q, the … menu, or the icon's menu: right-click, Quit) stops the app and its server.
-- **The icon's menu** (right-click): Open Store & Clienteling Assistant, Ask MIA…, New Chat, Settings…, Quit
-  Store & Clienteling Assistant.
+- **The icon's menu** (right-click): Open Griglie Promo, Ask MIA…, New Chat, Settings…, Quit
+  Griglie Promo.
 - **Ask MIA from anywhere:** Ctrl+Alt+M, from any app, opens a field in the middle of the screen. Type a question and
-  press Enter: Store & Clienteling Assistant comes forward and MIA Assistant answers in its panel, as if you had
+  press Enter: Griglie Promo comes forward and MIA Assistant answers in its panel, as if you had
   typed it there. Esc closes the field. Settings changes the shortcut, or turns it off.
 - **Notifications:** when MIA Assistant answers while you are in another app, a notification says "Your answer is
   ready", never the answer itself. Windows Settings, System, Notifications turns them off.
 
-**The … menu** (the … button in the header, or Alt+Space, Store & Clienteling Assistant Menu…):
+**The … menu** (the … button in the header, or Alt+Space, Griglie Promo Menu…):
 - New Chat with MIA Assistant (Ctrl+N), Ask MIA Assistant… (Ctrl+Shift+A);
 - Go: Back and Forward (Alt+Left, Alt+Right), Home (Alt+Home), then the app's pages (Ctrl+1, Ctrl+2…);
 - View: Toggle MIA Assistant (Ctrl+Shift+M), Search (Ctrl+K), Reload Page (F5), Zoom In, Zoom Out and Actual
   Size (Ctrl+=, Ctrl+-, Ctrl+0; 80% at least), Full Screen (F11);
 - Print… (Ctrl+P), Print in Portrait… (Ctrl+Shift+P), Open in Browser (Ctrl+Shift+O; there you sign in again);
-- Settings… (Ctrl+,), Store & Clienteling Assistant Help (F1: this text, in Notepad), Show Log, Quit
-  Store & Clienteling Assistant (Ctrl+Q).
+- Settings… (Ctrl+,), Griglie Promo Help (F1: this text, in Notepad), Show Log, Quit
+  Griglie Promo (Ctrl+Q).
 
 The page's own keys work as in the browser (Ctrl+K or / for the search). The window's own menus, messages and
 Settings are in English only; every page of the app keeps English and Italian.
@@ -88,7 +88,7 @@ Ctrl+Shift+P.
 ## Settings
 
 **Settings…** (Ctrl+,, or the icon's menu):
-- "Start Store & Clienteling Assistant when I sign in to Windows";
+- "Start Griglie Promo when I sign in to Windows";
 - "Reopen the last page after signing in";
 - "Use the standard Windows title bar";
 - the Ask MIA shortcut;
@@ -107,12 +107,12 @@ remove the `#`, write the value, quit the app and open it again.
 ## Where things live
 
 Type these in File Explorer's address bar.
-- `%APPDATA%\Store & Clienteling Assistant`: what is yours.
+- `%APPDATA%\Griglie Promo`: what is yours.
   - `settings.env`: your own settings (above).
   - `data\`: the data folder (the audit log, the approvals, the preferences, the chosen environment).
   - `start.log`: the server's log; `desktop.log`: the window's own (never a token, a cookie or the key).
   - `desktop.json`: the window's preferences.
-- `%LOCALAPPDATA%\Store & Clienteling Assistant`: what the exe unpacked, and the window's sign-in.
+- `%LOCALAPPDATA%\Griglie Promo`: what the exe unpacked, and the window's sign-in.
   - `app\<version>\`: the program and the app of one version. Never written to. `.complete` in it says the unpack
     finished; without it, the next start unpacks again.
   - `WebView2\`: the window's cookies and cache.
@@ -147,30 +147,30 @@ it keeps working after an update.
 ## Removing it
 
 **Remove App Files…** (Settings, App Files) asks first, naming the folders. "Remove and Quit" turns Start with
-Windows off, quits the app and removes `%LOCALAPPDATA%\Store & Clienteling Assistant\app` (every version). With its
+Windows off, quits the app and removes `%LOCALAPPDATA%\Griglie Promo\app` (every version). With its
 box ticked, "Also
 remove my settings, data and sign-in (an installed copy shares them)", it also removes
-`%APPDATA%\Store & Clienteling Assistant` and `%LOCALAPPDATA%\Store & Clienteling Assistant\WebView2`; the empty
-folder `%LOCALAPPDATA%\Store & Clienteling Assistant` stays: delete it or leave it. The .exe is yours to delete.
+`%APPDATA%\Griglie Promo` and `%LOCALAPPDATA%\Griglie Promo\WebView2`; the empty
+folder `%LOCALAPPDATA%\Griglie Promo` stays: delete it or leave it. The .exe is yours to delete.
 
 The removal runs in a hidden PowerShell after the app has quit. On a PC where PowerShell is blocked the folders
 stay (desktop.log says so): remove them by hand.
 
 **By hand:** first turn off Start with Windows in Settings (otherwise its entry stays, pointing at nothing), quit the
-app, then delete the .exe, `%LOCALAPPDATA%\Store & Clienteling Assistant` and
-`%APPDATA%\Store & Clienteling Assistant`.
+app, then delete the .exe, `%LOCALAPPDATA%\Griglie Promo` and
+`%APPDATA%\Griglie Promo`.
 
 
 ## Coming from the installer
 
-If this PC has Store & Clienteling Assistant from the earlier installer (D-041), uninstall it from Installed apps
-first: your settings and data in `%APPDATA%\Store & Clienteling Assistant` stay, and the exe uses them. Then log in
+If this PC has Griglie Promo from the earlier installer (D-041), uninstall it from Installed apps
+first: your settings and data in `%APPDATA%\Griglie Promo` stay, and the exe uses them. Then log in
 once in the window. Both use the same data folder and port 3000, so only one can run at a time.
 
 
 ## If something goes wrong
 
-- **"Store & Clienteling Assistant did not start"** or **"Store & Clienteling Assistant's server stopped"**: the
+- **"Griglie Promo did not start"** or **"Griglie Promo's server stopped"**: the
   message shows the end of the server's log, with Restart, Show Log or Quit.
 - **"Something already answers on port 3000"**: another copy still running, the installer's browser copy, or
   another program on that port. Show It shows that one (Quit then leaves it running); or end it, or set another
@@ -204,14 +204,14 @@ colima start
 npm run portable
 ```
 
-It writes `store-clienteling-assistant-<date>-<commit>-windows-x64.exe` in `~/store-clienteling-assistant-packages`,
+It writes `griglie-promo-<date>-<commit>-windows-x64.exe` in `~/griglie-promo-packages`,
 readable by you only, outside this repository and iCloud (`-modified` after the commit when some files are not
 committed; untracked files, such as local fixtures, never go in).
 
 Options:
 - `--win exe` (the default): the single exe; `--win installer`: the installer with the same window program;
   `--win browser`: the earlier installer (D-041), whose launcher opens the browser.
-- `--variant <Word> --port <port>`: "Store & Clienteling Assistant <Word>" beside your own, with its own file name,
+- `--variant <Word> --port <port>`: "Griglie Promo <Word>" beside your own, with its own file name,
   folders, data, settings and sign-in, on a port of its own (`--win exe` or `installer` only).
 - `--port 3000`: the app's port.
 - `--out <folder>`: where to write; for `exe` and `installer` under the home folder, which Colima shares with

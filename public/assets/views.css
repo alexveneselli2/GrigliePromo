@@ -1,11 +1,57 @@
-/* The app's own styles (one of the app's own files in public/), linked after app.css. Only what app.css lacks:
-   build on its tokens and blocks (mia-ui skill). The kit ships the starter page's few rules; P4 replaces them. */
-.home-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-.home-card { display: flex; flex-direction: column; gap: 8px; }
-.home-card h3 { justify-content: flex-start; }
-.home-card h3 svg.i { width: 15px; height: 15px; color: var(--accent); }
-.home-card p { margin: 0; color: var(--text-2); }
-.home-card .row-end { margin-top: auto; padding-top: 6px; display: flex; justify-content: flex-end; }
-.home-card .btn svg.i { width: 15px; height: 15px; }
-.home-asks { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.home-asks .btn { text-align: left; white-space: normal; }
+/* The app's own styles (one of the app's own files in public/), linked after app.css. Only what app.css lacks, on its
+   tokens: the grid's head line, budget meters, section dots and the slot inputs. */
+.g-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--text-2); }
+.g-facts > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.g-facts svg.i { width: 14px; height: 14px; color: var(--accent); }
+.page-head .toolbar .g-promo { max-width: 320px; }
+
+.g-strip .v small { margin-left: 2px; }
+.g-meter { display: block; height: 5px; margin-top: 5px; border-radius: 999px; background: var(--card); overflow: hidden; }
+.g-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--good); }
+.g-meter.near > span { background: var(--accent); }
+.g-meter.over > span { background: var(--bad); }
+.g-meter.none > span { background: var(--border-strong); }
+
+/* the section's mark: one shade of the brand per section, no other hues */
+.g-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.g-dot.s-tema { background: var(--accent-dark); }
+.g-dot.s-sotto { background: var(--accent); }
+.g-dot.s-s1 { background: var(--accent-2); }
+.g-dot.s-s2 { background: #f4a26b; }
+.g-dot.s-s3 { background: #fdd0b1; }
+.g-dot.s-s4 { background: var(--text-2); }
+
+.g-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.g-bar .g-q { width: 260px; max-width: 100%; }
+.g-bar .g-rep { max-width: 260px; }
+.g-count { margin: 2px 0 8px; }
+
+.g-table th.g-sec { text-align: center; }
+.g-table th.g-sec small { display: block; margin-top: 2px; letter-spacing: .08em; }
+.g-table td { padding: 6px 8px; }
+.g-table th { padding-left: 8px; padding-right: 8px; }
+.g-table td small.g-sn { display: block; color: var(--muted); font-size: 12px; }
+.g-table tr.g-on td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.g-grp { cursor: pointer; }
+.g-grp .g-tog { border: 0; background: none; padding: 0 4px 0 0; font: inherit; cursor: pointer; color: var(--text-2); }
+.g-grp .g-sub { margin-left: 8px; font-weight: normal; color: var(--text-2); font-size: 12px; }
+.g-grp td.g-sec { white-space: nowrap; font-size: 12px; }
+.g-grp td.g-sec small { color: var(--text-2); }
+.g-lt { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--border-strong); vertical-align: 0; }
+.g-lt.ok { background: var(--good); }
+.g-lt.near { background: var(--accent); }
+.g-lt.over { background: var(--bad); }
+
+.g-cell { white-space: nowrap; text-align: center; }
+.g-n { width: 34px; height: 28px; padding: 2px 4px; border: 1px solid var(--border-input); border-radius: 7px; font: inherit; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--text); }
+.g-n + .g-n { margin-left: 3px; }
+.g-n.c { border-style: dashed; }
+.g-n:not(:placeholder-shown) { border-color: var(--accent); background: var(--peach); font-weight: bold; }
+.g-n:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.g-n::-webkit-inner-spin-button, .g-n::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.g-n { -moz-appearance: textfield; appearance: textfield; }
+.g-spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+
+/* the family stays in view while the sections scroll */
+.g-table thead th:first-child, .g-table tbody tr:not(.grp) td:first-child { position: sticky; left: 0; z-index: 1; min-width: 200px; max-width: 260px; background: var(--bg); }
+.g-table tbody tr:not(.grp) td:first-child { white-space: normal; }

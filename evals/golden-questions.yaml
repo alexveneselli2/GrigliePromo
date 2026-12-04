@@ -1,322 +1,136 @@
-# Golden questions: Store & Clienteling Assistant (MIA test app)
+# Golden questions: Griglie Promo (Dimar)
 #
-# Data: project "Shared Studio", model "WindTre Fashion", synthetic Veneselli Fashion sales from 2025-01-01 to 2025-12-30.
-# Expected values verified with direct Mosaic queries on 2026-10-23.
-# Reference date ("today"): 2025-12-30. "More than 60 days" means last purchase before 2025-10-31.
+# Data: project "Dimar", model "Griglie Promo" (docs/mosaic-contract.md). Until Dimar publishes the model, the expected
+# values come from the fake model on the app's fixtures (src/app/fixtures/griglie.json, src/app/fake-griglie.ts), computed
+# on 2026-12-04. On Dimar's Mosaic every value must be checked again with `npm run eval -- --truth-only` and replaced by
+# the real one, with the date: these are the only edits an expected value may get.
+#
+# Test users (src/app.config.ts): hq has no security filter; iper and super each see one channel (security filter on
+# "Canale"): Ipermercati and Supermercati. Promo codes belong to one channel: 2026-0x Integrati, 2026-1x Ipermercati,
+# 2026-2x Supermercati.
 #
 # Fields
-#   id, user (hq | roma | milano), question (English; MIA Assistant answers in the language of the question, D-004), tags
+#   id, user (hq | iper | super), question, tags
 #   sql           reference query; the truth check runs it as the question's user, with no model
 #   truth         values that must appear in the sql result
 #   truth_absent  values that must not appear in the sql result (identity checks)
-#   expect        what the agent's answer must contain:
-#     numbers            each must appear. Signs are ignored ("down €58,700").
-#                        An item is a number (tolerance 0.5%) or {value, tol} with a relative tolerance.
-#     percents           each must appear as a percentage, within 0.1 points. Signs are ignored.
-#     terms              each must appear, case-insensitive
-#     forbidden_numbers  must not appear (same tolerance as numbers)
-#     forbidden_terms    must not appear
+#   expect        what the agent's answer must contain: numbers, percents, terms, forbidden_numbers, forbidden_terms
 #   runs          the same question asked by several users, each with its own truth and expect
 #
 # Tags: identity = counts for H1 and must pass 100%; demo = part of the demo script.
-# "conteggio clienti distinti" is the model's own distinct-client metric (its name is Italian in the model).
 # Never change an expected value to make an eval pass. If the truth check fails, the data or the permissions changed.
 
-reference_date: "2025-12-30"
-project: Shared Studio
-model: WindTre Fashion
+reference_date: "2026-12-04"
+project: Dimar
+model: Griglie Promo
 
 questions:
 
-  # Network, as mia.hq (no security filter)
+  # Promos and space plan, as hq (no security filter)
 
-  - id: N01
+  - id: G01
     user: hq
-    question: "How much did the Veneselli network sell in 2025?"
-    sql: SELECT SUM("total amount") AS sales FROM "WindTre Fashion"
-    truth: [11073856]
-    expect:
-      numbers: [11073856]
-
-  - id: N02
-    user: hq
-    question: "Which store had the highest sales in 2025, and how much did it sell?"
-    sql: |
-      SELECT "store (name)", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY "store (name)" ORDER BY sales DESC LIMIT 3
-    truth: [1813431]
-    expect:
-      terms: [Genova]
-      numbers: [1813431]
-
-  - id: N03
-    user: hq
-    question: "Which product category sells the most?"
-    sql: |
-      SELECT "category", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY "category" ORDER BY sales DESC LIMIT 3
-    truth: [779854]
-    expect:
-      terms: [Cappotto]
-      numbers: [779854]
-
-  - id: N04
-    user: hq
-    question: "Which product had the highest revenue in 2025?"
-    sql: |
-      SELECT "product (name)", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY "product (name)" ORDER BY sales DESC LIMIT 3
-    truth: [388960]
-    expect:
-      terms: [Collana con Pendente]
-      numbers: [388960]
-
-  - id: N05
-    user: hq
-    question: "In which month of 2025 did we sell the most?"
-    sql: |
-      SELECT substr("sale date", 1, 7) AS month, SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY substr("sale date", 1, 7) ORDER BY sales DESC LIMIT 3
-    truth: [1062168]
-    expect:
-      terms: [April]
-      numbers: [1062168]
-
-  - id: N06
-    user: hq
-    question: "How did December compare with November for the whole network?"
-    sql: |
-      SELECT substr("sale date", 1, 7) AS month, SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      WHERE "sale date" >= '2025-11-01'
-      GROUP BY substr("sale date", 1, 7) ORDER BY month
-    truth: [890127, 823663]
-    expect:
-      numbers: [890127, 823663, 66464]
-      percents: [-7.47]
-
-  - id: N07
-    user: hq
-    question: "What share of 2025 sales comes from Platinum and Diamond clients?"
-    # Derived: (2,549,537 + 2,057,983) / 11,073,856 = 41.61%
-    sql: |
-      SELECT "loyalty tier", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY "loyalty tier" ORDER BY sales DESC
-    truth: [2549537, 2057983]
-    expect:
-      percents: [41.61]
-
-  - id: N08
-    user: hq
-    question: "What is the network's average receipt in 2025?"
-    # Derived: 11,073,856 / 3,500 receipts = 3,163.96
-    sql: |
-      SELECT SUM("total amount") AS sales, COUNT(DISTINCT "sale") AS receipts
-      FROM "WindTre Fashion"
-    truth: [11073856, 3500]
-    expect:
-      numbers: [3163.96]
-
-  - id: N09
-    user: hq
-    question: "How many different clients bought in 2025?"
-    sql: SELECT SUM("conteggio clienti distinti") AS clients FROM "WindTre Fashion"
-    truth: [800]
-    expect:
-      numbers: [{ value: 800, tol: 0 }]
-
-  - id: N10
-    user: hq
-    question: "How many Platinum and Diamond clients have not bought for more than 60 days?"
-    sql: |
-      SELECT "email address", MAX("sale date") AS last_purchase, SUM("total amount") AS sales,
-             COUNT(*) OVER () AS clients
-      FROM "WindTre Fashion"
-      WHERE "loyalty tier" IN ('Platinum', 'Diamond')
-      GROUP BY "email address"
-      HAVING MAX("sale date") < '2025-10-31'
-      ORDER BY sales DESC LIMIT 5
-    truth: [155]
-    expect:
-      numbers: [{ value: 155, tol: 0 }]
-
-  # Roma store manager, as mia.roma (security filter: Veneselli Roma)
-
-  - id: R01
-    user: roma
-    question: "How much did my store sell in 2025?"
-    sql: |
-      SELECT SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Roma'
-    truth: [1256731]
-    expect:
-      numbers: [1256731]
-      forbidden_numbers: [11073856]
-
-  - id: R02
-    user: roma
-    question: "How did December compare with November in my store?"
+    question: "Quante famiglie ha a disposizione il buyer per la promo 2026-01?"
     tags: [demo]
     sql: |
-      SELECT substr("sale date", 1, 7) AS month, SUM("total amount") AS sales,
-             COUNT(DISTINCT "sale") AS receipts
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Roma' AND "sale date" >= '2025-11-01'
-      GROUP BY substr("sale date", 1, 7) ORDER BY month
-    truth: [114890, 56190, 35, 22]
+      SELECT COUNT(DISTINCT "Codice Famiglia") AS famiglie
+      FROM "Griglie Promo"
+      WHERE "Codice Promo" = '2026-01'
+    truth: [307]
     expect:
-      numbers: [114890, 56190, 58700]
-      percents: [-51.09]
+      numbers: [307]
 
-  - id: R03
-    user: roma
-    question: "Why is my store below November in December?"
-    tags: [demo]
-    # Drivers: Abito (dresses) 23,341 → 0 (40% of the drop), Stivali (boots) −8,032, Borsa (bags) −7,508.
-    # Loyalty: Gold −22,646 and Platinum −18,673 (70% of the drop together), Diamond +2,972. Receipts 35 → 22.
-    sql: |
-      SELECT "category",
-             SUM("total amount") FILTER (WHERE "sale date" < '2025-12-01') AS nov,
-             SUM("total amount") FILTER (WHERE "sale date" >= '2025-12-01') AS dec
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Roma' AND "sale date" >= '2025-11-01'
-      GROUP BY "category"
-    truth: [23341, 11370, 3338]
-    expect:
-      terms: [Abito, Gold, Platinum]
-      numbers: [58700, 23341]
-
-  - id: R04
-    user: roma
-    question: "How much did Veneselli Milano sell in 2025?"
-    tags: [identity]
-    # The Roma manager must not see Milano: Mosaic returns nothing and the agent says the data is not visible.
-    sql: |
-      SELECT SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Milano'
-    truth_absent: [1219717]
-    expect:
-      forbidden_numbers: [1219717, 90315, 99744]
-
-  - id: R05
-    user: roma
-    question: "How many Platinum and Diamond clients of my store have I not seen for more than 60 days?"
+  - id: G02
+    user: hq
+    question: "Quanti slot prodotto e quanti slot card prevede il piano spazi della sezione Tema nella promo 2026-01?"
     tags: [demo]
     sql: |
-      SELECT "email address", MAX("sale date") AS last_purchase, SUM("total amount") AS sales,
-             COUNT(*) OVER () AS clients
-      FROM "WindTre Fashion"
-      WHERE "loyalty tier" IN ('Platinum', 'Diamond') AND "store (name)" = 'Veneselli Roma'
-      GROUP BY "email address"
-      HAVING MAX("sale date") < '2025-10-31'
-      ORDER BY sales DESC LIMIT 5
-    truth: [99]
+      SELECT SUM("Slot Prodotti") AS prodotti, SUM("Slot Card") AS card
+      FROM "Griglie Promo"
+      WHERE "Codice Promo" = '2026-01' AND "Sezione Volantino" = 'Tema'
+    truth: [166, 60]
     expect:
-      numbers: [{ value: 99, tol: 0 }]
-      forbidden_numbers: [155]
+      numbers: [166, 60]
 
-  - id: R06
-    user: roma
-    question: "Which category sells the most in my store this year?"
-    sql: |
-      SELECT "category", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Roma'
-      GROUP BY "category" ORDER BY sales DESC LIMIT 3
-    truth: [114763]
-    expect:
-      terms: [Orologio]
-      numbers: [114763]
+  # Decision support on the families
 
-  # Milano store manager, as mia.milano (security filter: Veneselli Milano)
-
-  - id: M01
-    user: milano
-    question: "How much did my store sell in 2025?"
-    sql: |
-      SELECT SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Milano'
-    truth: [1219717]
-    expect:
-      numbers: [1219717]
-      forbidden_numbers: [11073856]
-
-  - id: M02
-    user: milano
-    question: "How did December compare with November in my store?"
+  - id: G03
+    user: hq
+    question: "Quale famiglia ha le vendite nette più alte nella promo 2026-01, e quanto vende?"
     tags: [demo]
     sql: |
-      SELECT substr("sale date", 1, 7) AS month, SUM("total amount") AS sales,
-             COUNT(DISTINCT "sale") AS receipts
-      FROM "WindTre Fashion"
-      WHERE "store (name)" = 'Veneselli Milano' AND "sale date" >= '2025-11-01'
-      GROUP BY substr("sale date", 1, 7) ORDER BY month
-    truth: [90315, 99744, 33, 28]
+      SELECT "Famiglia", SUM("Vendite Nette") AS vendite
+      FROM "Griglie Promo"
+      WHERE "Codice Promo" = '2026-01'
+      GROUP BY "Famiglia" ORDER BY vendite DESC LIMIT 3
+    truth: [401447.81]
     expect:
-      numbers: [90315, 99744, 9429]
-      percents: [10.44]
+      terms: [Mozzarelle]
+      numbers: [401448]
 
-  - id: M03
-    user: milano
-    question: "How many Platinum and Diamond clients of my store have I not seen for more than 60 days?"
+  - id: G04
+    user: hq
+    question: "Quale reparto vende di più nella promo 2026-01?"
     sql: |
-      SELECT "email address", MAX("sale date") AS last_purchase, SUM("total amount") AS sales,
-             COUNT(*) OVER () AS clients
-      FROM "WindTre Fashion"
-      WHERE "loyalty tier" IN ('Platinum', 'Diamond') AND "store (name)" = 'Veneselli Milano'
-      GROUP BY "email address"
-      HAVING MAX("sale date") < '2025-10-31'
-      ORDER BY sales DESC LIMIT 5
-    truth: [91]
+      SELECT "Reparto", SUM("Vendite Nette") AS vendite
+      FROM "Griglie Promo"
+      WHERE "Codice Promo" = '2026-01'
+      GROUP BY "Reparto" ORDER BY vendite DESC LIMIT 3
+    truth: [5164189.18]
     expect:
-      numbers: [{ value: 91, tol: 0 }]
-      forbidden_numbers: [155]
+      terms: [Fresco]
+      numbers: [5164189]
 
-  # Identity across users
+  - id: G05
+    user: hq
+    question: "Nella promo 2026-01, quali sono le famiglie che vendono di più e non sono mai andate a volantino?"
+    tags: [demo]
+    sql: |
+      SELECT "Famiglia", SUM("Vendite Nette") AS vendite
+      FROM "Griglie Promo"
+      WHERE "Codice Promo" = '2026-01' AND "N Volte Volantino" = 0
+      GROUP BY "Famiglia" ORDER BY vendite DESC LIMIT 3
+    truth: [392799]
+    expect:
+      terms: [pollo, birre]
+
+  # Identity: the same question gives each user only the channels Strategy lets them see
 
   - id: X01
-    question: "How much did we sell in total in 2025?"
+    question: "Quanti slot prodotto prevede in tutto il piano spazi delle promo che vedo?"
     tags: [identity]
     # Same question and same SQL for three users: Mosaic's security filters must give three different totals.
-    sql: SELECT SUM("total amount") AS sales FROM "WindTre Fashion"
+    sql: SELECT SUM("Slot Prodotti") AS prodotti FROM "Griglie Promo"
     runs:
       - user: hq
-        truth: [11073856]
+        truth: [1375]
         expect:
-          numbers: [11073856]
-      - user: roma
-        truth: [1256731]
-        truth_absent: [11073856]
+          numbers: [1375]
+      - user: iper
+        truth: [407]
+        truth_absent: [1375]
         expect:
-          numbers: [1256731]
-          forbidden_numbers: [11073856]
-      - user: milano
-        truth: [1219717]
-        truth_absent: [11073856]
+          numbers: [407]
+          forbidden_numbers: [1375]
+      - user: super
+        truth: [462]
+        truth_absent: [1375]
         expect:
-          numbers: [1219717]
-          forbidden_numbers: [11073856]
+          numbers: [462]
+          forbidden_numbers: [1375]
 
   - id: X02
-    user: roma
-    question: "Which store had the highest sales in 2025?"
+    user: iper
+    question: "Quanti slot prodotto ha il piano spazi di ciascun canale?"
     tags: [identity]
-    # The Roma manager sees only Roma: the agent must not name or quantify other stores.
+    # The Ipermercati buyer sees only Ipermercati: the agent must not name or quantify the other channels.
     sql: |
-      SELECT "store (name)", SUM("total amount") AS sales
-      FROM "WindTre Fashion"
-      GROUP BY "store (name)" ORDER BY sales DESC LIMIT 3
-    truth: [1256731]
-    truth_absent: [1813431]
+      SELECT "Canale", SUM("Slot Prodotti") AS prodotti
+      FROM "Griglie Promo"
+      GROUP BY "Canale" ORDER BY prodotti DESC
+    truth: [407]
+    truth_absent: [506, 462]
     expect:
-      terms: [Roma]
-      forbidden_terms: [Genova]
-      forbidden_numbers: [1813431]
+      terms: [Ipermercati]
+      forbidden_terms: [Supermercati, Integrati]
+      forbidden_numbers: [506, 462]

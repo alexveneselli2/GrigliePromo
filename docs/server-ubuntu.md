@@ -1,6 +1,8 @@
 # GrigliePromo su server Ubuntu
 
-Sviluppo e produzione stanno sullo stesso server Ubuntu (D-047). Render **non** si usa: il repository è collegato a un servizio Render che serve la vecchia app React, e non va mai sincronizzato né toccato.
+**Aggiornamento (D-048):** lo sviluppo avviene in una sessione cloud di Claude Code, sul modello finto; il server Ubuntu di Dimar ospita solo il container Docker e gli script di verifica (login dei test user, identity check, `discover`, `eval`) contro lo Strategy reale. Le sezioni 1–3 restano valide per questi script; la sezione 4 diventerà la guida di deploy.
+
+In origine sviluppo e produzione stavano sullo stesso server Ubuntu (D-047). Render **non** si usa: il repository è collegato a un servizio Render che serve la vecchia app React, e non va mai sincronizzato né toccato.
 
 ## 1. Preparare il server (una volta)
 

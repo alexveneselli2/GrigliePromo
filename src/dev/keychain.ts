@@ -1,6 +1,6 @@
 // The secret store for development scripts (D-002): the only place a token may persist.
 // - macOS: the Keychain, through /usr/bin/security.
-// - Linux (GrigliePromo, F-250): the kernel's persistent keyring of the user, through keyctl (package keyutils). The value
+// - Linux (F-250, added for a team developing on Linux): the kernel's persistent keyring of the user, through keyctl (package keyutils). The value
 //   lives in kernel memory only, never in a file: it is lost at reboot and after the keyring's idle expiry
 //   (/proc/sys/kernel/keys/persistent_keyring_expiry, 3 days by default, renewed at every use); then run npm run login again.
 // Values go on stdin, never on a command line, so they never show up in ps.

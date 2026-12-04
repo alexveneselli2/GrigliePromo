@@ -2,37 +2,42 @@
 // An app lives in four places: this file, src/app/ (routes, actions, the app's own code, and its own files in public/),
 // its domain skill in runtime-skills/, and evals/golden-questions.yaml. test/app.test.ts checks that they agree with
 // each other, and test/generic.test.ts that no name from them leaks into the template.
-// The kit ships the values of the reference app, the Store & Clienteling Assistant on the Veneselli Fashion model, with
-// one starter page (public/assets/views.js). For an app on another Mosaic model, follow the mia-new-app skill (step PM);
-// P2 sets MIA Assistant's persona and questions, P4 the strings of the app's own pages, P6 its actions and email.
+// Griglie Promo: Dimar's promotional grids on the "Griglie Promo" model (docs/mosaic-contract.md, D-047, D-048).
+// P2 set MIA Assistant's persona and questions, P4 the strings of the Griglia page; P6 will set its actions.
 export const appConfig = {
   // Folder name of the app's agent workspaces: os.tmpdir()/<id>/<session>, one per app on a machine
-  id: "mia-starter",
+  id: "griglie-promo",
   // The name in the server log. Pages show ui.<lang>.appName
-  name: "Store & Clienteling Assistant",
+  name: "Griglie Promo",
   // The name the app registers with Strategy's OAuth server
-  oauthClientName: "MIA Store & Clienteling Assistant",
+  oauthClientName: "MIA Griglie Promo",
   // macOS Keychain service for the stored logins of the development scripts (D-002), one per app
-  keychainService: "mia store-clienteling strategy login",
+  keychainService: "mia griglie-promo strategy login",
   // Start of the app's cookie names. Browsers keep cookies per host, not per port, so two apps on 127.0.0.1 need their own (F-043)
-  cookiePrefix: "mia_starter",
+  cookiePrefix: "mia_griglie",
   // The welcome page's brand line and the letter in its mark
-  brand: { mark: "V", line: "Veneselli Fashion · MIA" },
+  brand: { mark: "D", line: "Dimar · Griglie Promo · MIA" },
+  // One module with wide pages (the grid): the tabs on a bar under the header (F-222). Effects for an app used all day (F-145)
+  nav: "top",
+  effects: "subtle",
+  // The model Dimar's Strategy team publishes (docs/mosaic-contract.md). Names to confirm on the real environment;
+  // every column name is in src/app/model.ts
   mosaic: {
-    project: "Shared Studio",
-    model: "WindTre Fashion",
+    project: "Dimar",
+    model: "Griglie Promo",
   },
-  // Test users as labelled in evals/golden-questions.yaml, with their Strategy login names
+  // Test users as labelled in evals/golden-questions.yaml, with their Strategy login names: one with no security filter,
+  // two with one channel each (security filter on "Canale"). Login names to confirm on Dimar's environment
   testUsers: {
-    hq: { strategyUser: "mia.hq", label: "HQ" },
-    roma: { strategyUser: "mia.roma", label: "Roma store" },
-    milano: { strategyUser: "mia.milano", label: "Milano store" },
+    hq: { strategyUser: "mia.hq", label: "Sede (tutti i canali)" },
+    iper: { strategyUser: "mia.iper", label: "Buyer Ipermercati" },
+    super: { strategyUser: "mia.super", label: "Buyer Supermercati" },
   },
   // Golden question that the identity check page runs with the signed-in user's token (H1). Same SQL for every
   // test user, a different total for each (npm run discover -- --metric "<metric>" drafts it for a new model)
   identityCheckQuestion: "X01",
   // Skills the app's agents load: the generic mosaic-analyst and the app's domain skill
-  runtimeSkills: ["mosaic-analyst", "kpi-fashion"],
+  runtimeSkills: ["mosaic-analyst", "griglie-promo"],
   // Optional (kit v0.6, D-010, F-248): a Strategy Library dashboard shown inside the app, on the person's own Library
   // session, with no token from the app. The server offers it only on the environment of STRATEGY_BASE_URL. loginMode:
   // the company login's mode (Library's login dialog in a small window, F-039); leave it out for a standard login.
@@ -43,15 +48,15 @@ export const appConfig = {
   // answers simple questions itself with one to three queries; subagents take the questions that need several analyses (F-063)
   assistant: {
     persona:
-      "You are MIA Assistant, the store and clienteling assistant of Veneselli Fashion, an Italian fashion retailer. You help store managers and head-office analysts understand store performance and look after their best clients. You are direct and practical, and you end with what to do next.",
+      "You are MIA Assistant, the promotional-grid assistant of Dimar's buyers. You help a buyer choose which product families go into each section of a promo flyer, within the space budget, with governed figures from Mosaic: sales, margin, receipt share, seasonality and flyer history. You are direct and practical, you show the figures behind each suggestion, and you end with what to do next. The buyer decides and assigns the slots in the grid.",
     sampleQuestions: {
-      en: ["What should I look at today?", "Why is my store below November in December?", "Email me a short summary of my store's December"],
-      it: ["Cosa devo guardare oggi?", "Perché il mio negozio a dicembre è sotto novembre?", "Mandami per email un breve riepilogo del dicembre del mio negozio"],
+      en: ["Which promos can I see, and when do they run?", "Which families sell most and have not been on a flyer recently?", "How is the space budget of the theme section split by department?"],
+      it: ["Quali promo vedo e quando sono?", "Quali famiglie vendono di più e non sono andate a volantino di recente?", "Come è diviso per reparto il budget spazi della sezione Tema?"],
     },
     subagents: {
       "data-analyst": {
         description: "Gets figures from Strategy Mosaic with governed metrics, for questions that need several analyses at once, and returns them with the SQL, metrics, filters and period.",
-        focus: "You work on store and client performance: sales, receipts, average ticket, units per transaction, clients and their tiers, by store, period and category.",
+        focus: "You work on promotional grids: promos and their flyer sections, the space budget by section and space department, and the families' sales, margin, receipt share, monthly sales and flyer history for one promo.",
       },
     },
   },
@@ -65,16 +70,16 @@ export const appConfig = {
   },
 
   // English by default, Italian with the EN | IT switch (D-004). The Italian strings are the app's own translations.
-  languages: ["en", "it"],
-  defaultLanguage: "en",
+  languages: ["it", "en"],
+  defaultLanguage: "it",
   // true: the browser's language comes first; false: the first visit is in defaultLanguage whatever the browser asks
-  followBrowserLanguage: true,
+  followBrowserLanguage: false,
   ui: {
     en: {
       // The app's name on its pages and in the browser tab
-      appName: "Store & Clienteling Assistant",
+      appName: "Griglie Promo",
       // Welcome page, before the login
-      welcomeLead: "Governed store insights and clienteling for store managers, built on Strategy Mosaic.",
+      welcomeLead: "Promotional grids for buyers: choose the families for each flyer section within the space budget, with governed figures from Strategy Mosaic.",
       welcomeLogin: "Log in with Strategy Mosaic",
       welcomeLoginHint: "You sign in with your Strategy account and your company SSO. The app never sees your password.",
       welcomeFeatures: [
@@ -82,7 +87,7 @@ export const appConfig = {
         { title: "Your data, your scope", body: "Strategy's security filters decide what you see. The app adds no filter of its own." },
         { title: "AI with approval", body: "MIA Assistant drafts, and nothing happens until a person approves." },
       ],
-      welcomeFooter: "Synthetic demo data · Strategy Mosaic and Claude",
+      welcomeFooter: "Strategy Mosaic and Claude",
       welcomeHosted: "Hosted demo: after each update of the app you sign in again. Your drafts and the audit log stay.",
       // The line at the foot of every page (D-021); {strategy} becomes the Strategy logo. Optional
       footer: "Created with MIA Kit. Empowered by {strategy}",
@@ -92,7 +97,7 @@ export const appConfig = {
       // The names of the fields of a draft in Approvals
       fieldLabels: { to: "To", subject: "Subject", body: "Message" },
       // The shell: top bar, sidebar, tabs and MIA Assistant's panel
-      navMain: "Store",
+      navMain: "Grids",
       navHome: "Home",
       navApprovals: "Approvals",
       navAudit: "Audit log",
@@ -102,7 +107,7 @@ export const appConfig = {
       today: "Today",
       syntheticData: "synthetic data",
       newChat: "New chat",
-      askPlaceholder: "Ask about your stores and clients…",
+      askPlaceholder: "Ask about promos, families and space budget…",
       context: "On screen",
       contextAll: "the whole app",
       thinking: "Working on it…",
@@ -118,6 +123,9 @@ export const appConfig = {
       sidebarCollapse: "Collapse sidebar",
       sidebarExpand: "Expand sidebar",
       menu: "Menu",
+      // The account menu under the top menu (F-222)
+      acctSignedIn: "Signed in to Strategy as",
+      acctHint: "Wrong account? The company SSO signs in whatever account the browser already had: sign out here and in Strategy Library, then sign in again.",
       // The Strategy environment chosen in the app (D-042): the welcome page's line, form and refusals, and
       // the account menu's item. {host} is a host name, {status} an HTTP status
       envLine: "Environment: {host}",
@@ -146,6 +154,49 @@ export const appConfig = {
       rows: "rows",
       mosaicRunsAs: "Mosaic runs as",
       // The starter page (public/assets/views.js). P4 replaces it with the app's own pages
+      // The Griglia page (public/assets/views.js)
+      navGriglia: "Grid",
+      grigliaTitle: "Grid",
+      noPromos: "No promo is visible with your Strategy permissions.",
+      canale: "Channel",
+      promo: "Promo",
+      periodo: "{from} – {to}",
+      localDraft: "Changes are kept in this browser only: saving to Dimar comes in a later step.",
+      exportGriglia: "Export the assigned slots as CSV",
+      budgetProd: "Product slots",
+      budgetCard: "Card slots",
+      famAssigned: "Families",
+      synthetic: "estimated budget: the space plan has no rows for this section",
+      syntheticShort: "est.",
+      cShort: "C",
+      prodShort: "P",
+      cardShort: "C",
+      sezione: "Section",
+      reparto: "Department",
+      allReparti: "All departments",
+      searchFam: "Search family or sector",
+      sortBy: "Sort",
+      sortStd: "Code",
+      sortSales: "Sales",
+      sortMargin: "Margin",
+      sortAssigned: "Assigned first",
+      onlyAssigned: "Only assigned",
+      expandAll: "Expand all",
+      collapseAll: "Collapse all",
+      repFacts: "{a}/{n} families · coverage {cover} of {sales}",
+      colFamiglia: "Family",
+      colFamCode: "Family code",
+      colVendite: "Sales",
+      colMargine: "Margin",
+      colScontrini: "Receipts",
+      colTrend: "4 months",
+      colNVol: "Flyers",
+      colUltima: "Last promo",
+      colTot: "Tot",
+      noFamilies: "No family matches these filters.",
+      visible: "{n} of {m} families",
+      fromCache: "from this session's cache",
+      grigliaChips: ["Which families sell most and have not been on a flyer recently?", "Which sections are still under budget?", "Suggest families for the theme section"],
       homeLead: "You are signed in with Strategy. This starter page shows what the kit gives every app; step P4 replaces it with the app's own pages.",
       homeWho: "Who you are",
       homeWhoBody: "Mosaic runs every query as you, with your own security filters. The identity check shows it with a golden question.",
@@ -249,8 +300,8 @@ export const appConfig = {
       messageTooLong: "Your message is too long: at most {max} characters.",
     },
     it: {
-      appName: "Store & Clienteling Assistant",
-      welcomeLead: "Analisi governate del negozio e clienteling per i responsabili di negozio, su Strategy Mosaic.",
+      appName: "Griglie Promo",
+      welcomeLead: "Le griglie promozionali dei buyer: scegli le famiglie per ogni sezione del volantino nel budget degli spazi, con dati governati da Strategy Mosaic.",
       welcomeLogin: "Accedi con Strategy Mosaic",
       welcomeLoginHint: "Accedi con il tuo account Strategy e l'SSO aziendale. L'app non vede mai la tua password.",
       welcomeFeatures: [
@@ -258,13 +309,13 @@ export const appConfig = {
         { title: "I tuoi dati, il tuo perimetro", body: "Sono i filtri di sicurezza di Strategy a decidere cosa vedi. L'app non aggiunge filtri suoi." },
         { title: "AI con approvazione", body: "MIA Assistant prepara bozze, e non succede nulla finché una persona non approva." },
       ],
-      welcomeFooter: "Dati demo sintetici · Strategy Mosaic e Claude",
+      welcomeFooter: "Strategy Mosaic e Claude",
       welcomeHosted: "Demo ospitata: dopo ogni aggiornamento dell'app si accede di nuovo. Le bozze e il registro attività restano.",
       footer: "Creato con MIA Kit. Empowered by {strategy}",
       assistant: "MIA Assistant",
       progress: { agent: "Chiedo a {agent}…", skill: "Leggo la skill {skill}", query: "Interrogo Mosaic…", semantics: "Leggo la semantica del modello…", draft: "Salvo una bozza da approvare…", read: "Leggo i dati dell'app…" },
       fieldLabels: { to: "A", subject: "Oggetto", body: "Messaggio" },
-      navMain: "Negozio",
+      navMain: "Griglie",
       navHome: "Home",
       navApprovals: "Approvazioni",
       navAudit: "Registro attività",
@@ -274,7 +325,7 @@ export const appConfig = {
       today: "Oggi",
       syntheticData: "dati sintetici",
       newChat: "Nuova chat",
-      askPlaceholder: "Chiedi dei tuoi negozi e clienti…",
+      askPlaceholder: "Chiedi di promo, famiglie e budget spazi…",
       context: "A schermo",
       contextAll: "tutta l'app",
       thinking: "Ci sto lavorando…",
@@ -287,6 +338,8 @@ export const appConfig = {
       sidebarCollapse: "Comprimi la barra laterale",
       sidebarExpand: "Espandi la barra laterale",
       menu: "Menu",
+      acctSignedIn: "Accesso a Strategy come",
+      acctHint: "Account sbagliato? L'SSO aziendale entra con l'account che il browser aveva già: esci qui e da Strategy Library, poi accedi di nuovo.",
       envLine: "Ambiente: {host}",
       envChange: "Cambia",
       envAddress: "Indirizzo di Strategy",
@@ -312,6 +365,49 @@ export const appConfig = {
       items: "elementi",
       rows: "righe",
       mosaicRunsAs: "Mosaic lavora come",
+      // La pagina Griglia (public/assets/views.js)
+      navGriglia: "Griglia",
+      grigliaTitle: "Griglia",
+      noPromos: "Nessuna promo è visibile con i tuoi permessi Strategy.",
+      canale: "Canale",
+      promo: "Promo",
+      periodo: "{from} – {to}",
+      localDraft: "Le modifiche restano solo in questo browser: il salvataggio verso Dimar arriva in un passo successivo.",
+      exportGriglia: "Esporta gli slot assegnati in CSV",
+      budgetProd: "Slot prodotto",
+      budgetCard: "Slot card",
+      famAssigned: "Famiglie",
+      synthetic: "budget stimato: il piano spazi non ha righe per questa sezione",
+      syntheticShort: "stima",
+      cShort: "C",
+      prodShort: "P",
+      cardShort: "C",
+      sezione: "Sezione",
+      reparto: "Reparto",
+      allReparti: "Tutti i reparti",
+      searchFam: "Cerca famiglia o settore",
+      sortBy: "Ordina",
+      sortStd: "Codice",
+      sortSales: "Vendite",
+      sortMargin: "Margine",
+      sortAssigned: "Assegnate prima",
+      onlyAssigned: "Solo assegnate",
+      expandAll: "Espandi tutto",
+      collapseAll: "Comprimi tutto",
+      repFacts: "{a}/{n} famiglie · copertura {cover} di {sales}",
+      colFamiglia: "Famiglia",
+      colFamCode: "Codice famiglia",
+      colVendite: "Vendite",
+      colMargine: "Marg.",
+      colScontrini: "Scontr.",
+      colTrend: "4 mesi",
+      colNVol: "N.vol.",
+      colUltima: "Ult. promo",
+      colTot: "Tot",
+      noFamilies: "Nessuna famiglia corrisponde a questi filtri.",
+      visible: "{n} di {m} famiglie",
+      fromCache: "dalla cache di questa sessione",
+      grigliaChips: ["Quali famiglie vendono di più e non sono andate a volantino di recente?", "Quali sezioni sono ancora sotto budget?", "Suggerisci famiglie per la sezione Tema"],
       homeLead: "Hai fatto l'accesso con Strategy. Questa pagina iniziale mostra quello che il kit dà a ogni app; lo step P4 la sostituisce con le pagine dell'app.",
       homeWho: "Chi sei",
       homeWhoBody: "Mosaic esegue ogni query come te, con i tuoi filtri di sicurezza. La verifica identità lo mostra con una domanda golden.",

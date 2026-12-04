@@ -1,8 +1,8 @@
 {
-  "name": "mia-starter",
+  "name": "griglie-promo",
   "version": "0.1.0",
   "private": true,
-  "description": "MIA Kit v0.6: the starter pack for a MIA app on Strategy Mosaic (reference app: Store & Clienteling Assistant)",
+  "description": "Griglie Promo: promotional grids for Dimar buyers, a MIA app on Strategy Mosaic (MIA Kit v0.6)",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -19,7 +19,8 @@
     "eval": "tsx scripts/eval.ts",
     "library-probe": "tsx scripts/library-probe.ts",
     "db-role": "tsx scripts/db-role.ts",
-    "portable": "tsx scripts/portable.ts"
+    "portable": "tsx scripts/portable.ts",
+    "harness": "tsx harness/start.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.310",

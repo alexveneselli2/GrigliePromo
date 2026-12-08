@@ -8,7 +8,8 @@
 #   ./deploy.sh --reset-db   CANCELLA il database e lo ricrea con i dati di test (chiede conferma)
 # Impostazioni facoltative, come variabili d'ambiente:
 #   DEPLOY_ENV_FILE    il file con STRATEGY_BASE_URL, ANTHROPIC_API_KEY, PUBLIC_URL (default ~/griglie-promo.env)
-#   DEPLOY_PUBLISH     -p di docker per l'app (default 127.0.0.1:3000:3000; 3000:3000 dietro un proxy)
+#   DEPLOY_PUBLISH     -p di docker per l'app (default 127.0.0.1:3000:3000; 3000:3000 dietro un proxy); la porta
+#                      interna segue quella esterna
 #   DEPLOY_DB_PUBLISH  -p di docker per Postgres (default 127.0.0.1:5433:5432: solo dal server stesso)
 set -eu
 cd "$(dirname "$0")"
@@ -31,6 +32,9 @@ DEMO_PUBLISH="127.0.0.1:3001:3001"                 # stessa porta dentro e fuori
 IMAGE="$APP"
 VERSION="$(cat VERSION 2>/dev/null || echo unversioned)"
 HOST_PORT="$(echo "$PUBLISH" | awk -F: '{print $(NF-1)}')"
+# La porta dentro il container è sempre quella fuori: senza PUBLIC_URL il login torna su http://127.0.0.1:<PORT>/, e
+# l'app costruisce quell'indirizzo dalla sua porta. 127.0.0.1:3010:3000 diventa 127.0.0.1:3010:3010 con PORT=3010 (F-253)
+PUBLISH="$(echo "$PUBLISH" | awk -F: -v p="$HOST_PORT" '{ out = ""; for (i = 1; i < NF - 1; i++) out = out $i ":"; print out p ":" p }')"
 MODE="${1:-}"
 
 say() { printf '%s\n' "$*"; }
@@ -169,7 +173,7 @@ ensure_db
 start() {
   # DBURL_ENV prima di ENV_FILE: un DATABASE_URL scritto a mano in ENV_FILE vince
   docker run -d --name "$APP" --restart unless-stopped --network "$NET" -p "$PUBLISH" \
-    --env-file "$DBURL_ENV" --env-file "$ENV_FILE" -v "$VOLUME:/data" "$1" >/dev/null
+    --env-file "$DBURL_ENV" --env-file "$ENV_FILE" -e PORT="$HOST_PORT" -v "$VOLUME:/data" "$1" >/dev/null
 }
 # La versione in uso ha sempre un nome, "current": con l'archivio immagini containerd (Docker 29) un'immagine rimasta
 # senza nome, anche se un container la usa, sparisce con il prune e non si può più etichettare come "previous" (F-252)

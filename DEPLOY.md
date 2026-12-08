@@ -4,6 +4,64 @@ Due container Docker: l'app (`griglie-promo`) e il suo database Postgres (`grigl
 
 Ogni comando va in un terminale sul server, salvo dove è scritto **(sul tuo PC)**.
 
+## Prova sul tuo Mac, prima del server
+
+Si usa lo stesso pacchetto con lo stesso `./deploy.sh`, ma senza tunnel SSH: il browser è sullo stesso computer. Fai i passi A e B **prima di collegarti alla VPN**.
+
+**A. Docker senza Docker Desktop (Colima)**, una volta sola. Ti serve Homebrew (https://brew.sh):
+
+```bash
+brew install colima docker
+```
+
+```bash
+colima start --cpu 2 --memory 4 --disk 20
+```
+
+Controlla con `docker ps`: deve rispondere senza errori. Dopo un riavvio del Mac basta `colima start`.
+
+**B. Estrai il pacchetto** (dalla cartella Download):
+
+```bash
+tar -xzf ~/Downloads/griglie-promo-<versione>.tar.gz -C ~ && cd ~/griglie-promo-<versione>
+```
+
+**C. Demo con dati finti, senza Strategy:**
+
+```bash
+./deploy.sh --demo
+```
+
+La prima volta ci vogliono alcuni minuti. Poi apri http://127.0.0.1:3001/harness/login.
+
+**D. Installazione vera, app e database.** Crea `~/griglie-promo.env` come al passo 3 qui sotto, poi:
+
+```bash
+./deploy.sh
+```
+
+```bash
+./deploy.sh --status
+```
+
+Apri http://127.0.0.1:3000 e fai login con Strategy. Se Strategy di Dimar si raggiunge solo in VPN, il container potrebbe non trovarne il nome: Colima non usa il DNS della VPN del Mac. In quel caso la demo (C) resta la prova da fare sul Mac, e il login lo provi sul server.
+
+**E. Pulizia, quando hai finito:**
+
+```bash
+docker rm -f griglie-promo griglie-promo-db griglie-promo-demo
+```
+
+```bash
+docker volume rm griglie-promo-data griglie-promo-pgdata && rm -f ~/griglie-promo-db.env ~/griglie-promo-dburl.env
+```
+
+```bash
+colima stop
+```
+
+Se la porta 3000 è già occupata da un'altra app: `DEPLOY_PUBLISH=127.0.0.1:3010:3000 ./deploy.sh`, poi apri http://127.0.0.1:3010.
+
 ## 0. Una volta sola: Docker
 
 ```bash

@@ -27,3 +27,5 @@ start.log
 **/.DS_Store
 db/
 build-db.log
+# The previous React app: a reference in the repository, never shipped (CLAUDE.md, "This app")
+legacy/

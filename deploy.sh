@@ -25,7 +25,7 @@ DB_ENV="$HOME/$APP-db.env"                           # password di Postgres, gen
 DBURL_ENV="$HOME/$APP-dburl.env"                     # DATABASE_URL dell'app, generato insieme
 DB_PUBLISH="${DEPLOY_DB_PUBLISH:-127.0.0.1:5433:5432}"
 DEMO="$APP-demo"
-DEMO_PUBLISH="127.0.0.1:3001:3000"
+DEMO_PUBLISH="127.0.0.1:3001:3001"                 # stessa porta dentro e fuori: l'app costruisce i suoi indirizzi dalla sua
 # ---
 
 IMAGE="$APP"
@@ -121,7 +121,7 @@ case "$MODE" in
     build_app
     docker rm -f "$DEMO" >/dev/null 2>&1 || true
     docker tag "$IMAGE:$VERSION" "$IMAGE:demo"
-    docker run -d --name "$DEMO" --restart unless-stopped -p "$DEMO_PUBLISH" -e HARNESS_HOST=0.0.0.0 -e HARNESS_PORT=3000 \
+    docker run -d --name "$DEMO" --restart unless-stopped -p "$DEMO_PUBLISH" -e HARNESS_HOST=0.0.0.0 -e HARNESS_PORT=3001 -e PORT=3001 \
       --entrypoint node "$IMAGE:demo" --import tsx harness/start.ts >/dev/null
     if healthy "$DEMO"; then
       say "Demo attiva sui dati di prova, senza Strategy: http://127.0.0.1:3001/harness/login (dal server, o con il tunnel SSH)."

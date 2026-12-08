@@ -1,6 +1,7 @@
 // The dev harness (mia-ui skill, "Testing and seeing the pages without a Strategy login"): the real app on the fake
 // "Griglie Promo" model (src/app/fake-griglie.ts), with one route that opens a test session with fake tokens. A test
-// session, never a credential, and never in the app's own code: harness/ is left out of the Docker image (.dockerignore).
+// session, never a credential, and never in the app's own code. The image holds it, but the app never loads it: only
+// `./deploy.sh --demo` runs it, in a container of its own published on the host's 127.0.0.1.
 //
 //   npm run harness            then open http://127.0.0.1:3000/harness/login
 //   HARNESS_PORT=3100 npm run harness
@@ -52,6 +53,8 @@ outer.get("/harness/login", (_req, res) => {
   res.redirect("/");
 });
 outer.use(app);
-outer.listen(port, "127.0.0.1", () => {
-  console.log(`Harness: http://127.0.0.1:${port}/harness/login (fake Mosaic ${mosaic.baseUrl}, data ${dataDir})`);
+// HARNESS_HOST=0.0.0.0 only inside the demo container, which Docker publishes on the host's 127.0.0.1 (deploy.sh --demo)
+const host = process.env.HARNESS_HOST || "127.0.0.1";
+outer.listen(port, host, () => {
+  console.log(`Harness: http://${host}:${port}/harness/login (fake Mosaic ${mosaic.baseUrl}, data ${dataDir})`);
 });

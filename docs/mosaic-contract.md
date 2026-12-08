@@ -62,3 +62,17 @@ L'app non filtra nulla nel codice: ogni utente vede ciò che i filtri di sicurez
 1. **Reparto → reparti spazi.** La corrispondenza tra reparto merceologico e reparto spazi (01 → Drogheria + Murale, 03 → i banchi freschi, 90–93 → No Food, …) oggi è una tabella dentro l'app (`src/app/rules.ts`). Meglio un attributo nel modello, se esiste nel DWH.
 2. **Budget mancanti.** Una sezione senza budget negli spazi riceve un budget stimato dal Tema (30% Sottotema, 45% Speciale 1, …): regola della vecchia app, da confermare.
 3. **Dove si salvano le griglie** (Salva / Invia): il kit scrive su **PostgreSQL**; Netezza non è supportato. Opzioni: una tabella Postgres che il DWH poi carica su Netezza, oppure estendere il write-back.
+
+## Il database dell'app (D-049)
+Le quattro tabelle sopra esistono già, con dati di test, nel Postgres che `./deploy.sh` installa sul server (`db/init/`, schema `griglie`). Strategy si collega con l'utente `griglie_lettore` (DEPLOY.md, sezione 7) e costruisce il modello su queste tabelle, con i nomi della colonna "Mosaic":
+
+| Tabella Postgres | Chiave | Nel modello Mosaic |
+|---|---|---|
+| `promo` | `codice_promo` | Promozioni: `canale` → "Canale", `codice_promo` → "Codice Promo", `data_inizio` → "Data Inizio", `speciale_4_affiancamento` → "Speciale 4 Affiancamento", … (i nomi di `src/app/model.ts`) |
+| `famiglia` | `codice_famiglia` | Famiglie: "Codice Famiglia", "Famiglia", "Codice Reparto", "Reparto", … |
+| `kpi_famiglia` | `codice_promo`, `codice_famiglia` | Supporto alla decisione: `vendite_nette` → "Vendite Nette", `margine` → "Margine %", `scontrini` → "Scontrini %", `n_volte_volantino` → "N Volte Volantino", … |
+| `spazi` | `codice_promo`, `sezione_volantino`, `reparto_spazi` | Budget spazi: "Sezione Volantino", "Reparto Spazi", "Pagine", "Slot Prodotti", "Slot Card" |
+| `reparto_spazi` | `codice_reparto`, `reparto_spazi` | La corrispondenza del punto 1 qui sotto, se Dimar la vuole nel modello |
+| `griglia_righe_correnti` (vista) | `codice_promo`, `codice_famiglia`, `sezione` | Le griglie salvate dall'app, una riga per famiglia × sezione (per Mosaic e per il DWH) |
+
+Il filtro di sicurezza va sull'attributo "Canale" (`promo.canale`). Quando i dati veri arriveranno dal DWH, queste tabelle si riempiono da lì (o si sostituiscono con viste sul DWH) e l'app non cambia.

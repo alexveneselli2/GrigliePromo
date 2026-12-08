@@ -1,0 +1,29 @@
+# Never in the image: secrets, the app's local files, customer data, dependencies built for another machine
+.env
+.env*.local
+db/.env*
+db/data/
+db/*report.md
+# The app's local files stay out, but for the data folder's starting files (the Dockerfile's SEED_FILES): one
+# "!var/<name>" line per file, such as !var/prefs.json. var/* (not var/) so that the exceptions apply.
+var/*
+node_modules/
+.git/
+.claude/settings.local.json
+# Claude Code's worktrees: whole copies of the repository with their own node_modules (the patterns above match at the root only)
+.claude/worktrees/
+# The operator's env file (the settings and the secrets) never goes in the image, wherever it sits
+*.env
+**/*.env
+# Eval runs quote MIA Assistant's answers, with the customer's names and amounts: git-ignored for that reason
+evals/reports/20*
+# The demo-video toolkit (kit v0.6): its packages, and recordings that can show the customer's data; never the server's
+demo-video/
+src/app/video/
+# deploy.sh's build output
+build.log
+start.log
+**/__pycache__/
+**/.DS_Store
+db/
+build-db.log

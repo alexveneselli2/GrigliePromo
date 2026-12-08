@@ -11,3 +11,8 @@ demo-video/frames/
 demo-video/clips/
 demo-video/vault*/
 demo-video/*.mp4
+
+# deploy.sh output
+build.log
+build-db.log
+start.log
